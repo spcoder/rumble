@@ -1,0 +1,465 @@
+package rumble
+
+import (
+	"bytes"
+	"fmt"
+	"html"
+	"strconv"
+	"strings"
+)
+
+type Hypertext struct {
+	markup string
+	omit   bool
+}
+
+type SlotMap map[string]Hypertext
+
+type attributes = map[string]string
+type tag func(args ...any) Hypertext
+type attributeModifierFunc func(value string) AttributeModifier
+type attributeModifierWhenFunc func(expr bool, value string) AttributeModifier
+
+type AttributeModifier struct {
+	attributeName string
+	additive      bool
+	modify        func(attrs attributes)
+}
+
+func attributeModifier(name string) attributeModifierFunc {
+	return func(value string) AttributeModifier {
+		return AttributeModifier{
+			attributeName: name,
+			additive:      false,
+			modify: func(attrs attributes) {
+				attrs[name] = value
+			},
+		}
+	}
+}
+
+func additiveAttributeModifier(name string) attributeModifierFunc {
+	return func(value string) AttributeModifier {
+		return AttributeModifier{
+			attributeName: name,
+			additive:      true,
+			modify: func(attrs attributes) {
+				v := attrs[name]
+				if v == "" {
+					attrs[name] = value
+				} else {
+					attrs[name] = v + " " + value
+				}
+			},
+		}
+	}
+}
+
+func additiveAttributeModifierWhen(name string) attributeModifierWhenFunc {
+	return func(expr bool, value string) AttributeModifier {
+		if !expr {
+			return AttributeModifier{
+				attributeName: name,
+				additive:      true,
+				modify: func(attrs attributes) {
+					return
+				},
+			}
+		}
+		return AttributeModifier{
+			attributeName: name,
+			modify: func(attrs attributes) {
+				v := attrs[name]
+				if v == "" {
+					attrs[name] = value
+				} else {
+					attrs[name] = v + " " + value
+				}
+			},
+		}
+	}
+}
+
+func MergeModifiers(baseSlice []AttributeModifier, overrideSlice ...AttributeModifier) []any {
+	merged := make([]any, 0)
+	for _, o := range baseSlice {
+		merged = append(merged, o)
+	}
+
+	for _, override := range overrideSlice {
+		overridden := false
+
+		for i, base := range baseSlice {
+			if !base.additive && !override.additive && base.attributeName == override.attributeName {
+				merged[i] = override
+				overridden = true
+				break
+			}
+		}
+
+		if !overridden {
+			merged = append(merged, override)
+		}
+	}
+
+	return merged
+}
+
+func Slot(m SlotMap, s string, d Hypertext) Hypertext {
+	if s == "" {
+		return d
+	}
+	v, ok := m[s]
+	if ok {
+		return v
+	}
+	return d
+}
+
+//func HasSlot(m SlotMap, s string) bool {
+//	if s == "" {
+//		return false
+//	}
+//	_, ok := m[s]
+//	return ok
+//}
+
+//goland:noinspection ALL
+var (
+	Lang           = attributeModifier("lang")
+	Charset        = attributeModifier("charset")
+	Content        = attributeModifier("content")
+	InitialScale   = attributeModifier("initial-scale")
+	Class          = additiveAttributeModifier("class")
+	ClassWhen      = additiveAttributeModifierWhen("class")
+	Id             = attributeModifier("id")
+	Name           = attributeModifier("name")
+	Value          = attributeModifier("value")
+	Type           = attributeModifier("type")
+	AutoFocus      = Attribute("autofocus", "autofocus")
+	AutoFocusValue = attributeModifier("autofocus")
+	AutoComplete   = attributeModifier("autocomplete")
+	AutoCorrect    = attributeModifier("autocorrect")
+	Disabled       = Attribute("disabled", "disabled")
+	Href           = attributeModifier("href")
+	Ref            = attributeModifier("ref")
+	Rel            = attributeModifier("rel")
+	Method         = attributeModifier("method")
+	Action         = attributeModifier("action")
+	Placeholder    = attributeModifier("placeholder")
+	TabIndex       = attributeModifier("tabindex")
+	Rows           = attributeModifier("rows")
+	Src            = attributeModifier("src")
+	Alt            = attributeModifier("alt")
+	InlineStyle    = attributeModifier("style")
+
+	Data = func(key, value string) AttributeModifier {
+		name := fmt.Sprintf("data-%s", key)
+		return AttributeModifier{
+			attributeName: name,
+			additive:      false,
+			modify: func(attrs attributes) {
+				attrs[name] = value
+			},
+		}
+	}
+
+	CheckedWhen = func(expr bool) AttributeModifier {
+		return AttributeModifier{
+			attributeName: "checked",
+			additive:      false,
+			modify: func(attrs attributes) {
+				if expr {
+					attrs["checked"] = "true"
+				}
+			},
+		}
+	}
+
+	HxGet       = attributeModifier("hx-get")
+	HxPost      = attributeModifier("hx-post")
+	HxDelete    = attributeModifier("hx-delete")
+	HxTrigger   = attributeModifier("hx-trigger")
+	HxTarget    = attributeModifier("hx-target")
+	HxSwap      = attributeModifier("hx-swap")
+	HxSwapOob   = Attribute("hx-swap-oob", "true")
+	HxIndicator = attributeModifier("hx-indicator")
+	HxConfirm   = attributeModifier("hx-confirm")
+
+	OnClick   = attributeModifier("onclick")
+	OnChange  = attributeModifier("onchange")
+	OnInput   = attributeModifier("oninput")
+	OnKeyDown = attributeModifier("onkeydown")
+	Attribute = func(name, value string) AttributeModifier {
+		return AttributeModifier{
+			attributeName: name,
+			modify: func(attrs attributes) {
+				attrs[name] = value
+			},
+		}
+	}
+
+	Html   = normalTag("html", "<!doctype html>")
+	Meta   = normalTag("meta")
+	Title  = normalTag("title")
+	Link   = voidTag("link")
+	Script = normalTag("script")
+	Style  = normalTag("style")
+
+	Header = normalTag("header")
+	Footer = normalTag("footer")
+	Nav    = normalTag("nav")
+
+	A      = normalTag("a")
+	Anchor = normalTag("a")
+	Div    = normalTag("div")
+	Span   = normalTag("span")
+	H1     = normalTag("h1")
+	H2     = normalTag("h2")
+	H3     = normalTag("h3")
+	P      = normalTag("p")
+
+	Pre    = normalTag("pre")
+	Bold   = normalTag("b")
+	Italic = normalTag("i")
+	Code   = normalTag("code")
+
+	Br = normalTag("br")
+	Hr = normalTag("hr")
+
+	Form   = normalTag("form")
+	Button = normalTag("button")
+	Label  = normalTag("label")
+
+	Img      = voidTag("img")
+	Input    = voidTag("input")
+	TextArea = normalTag("textarea")
+
+	Table = normalTag("table")
+	TBody = normalTag("tbody")
+	THead = normalTag("thead")
+	TFoot = normalTag("tfoot")
+
+	Tr = normalTag("tr")
+	Td = normalTag("td")
+	Th = normalTag("th")
+
+	Ol = normalTag("ol")
+	Ul = normalTag("ul")
+	Li = normalTag("li")
+
+	Nbsp = Raw("&nbsp;")
+
+	Text = func(s string) Hypertext {
+		return Hypertext{markup: s}
+	}
+
+	Nothing = Hypertext{markup: "", omit: true}
+
+	Fragment = func(args ...any) Hypertext {
+		children := make([]any, 0)
+		for _, arg := range args {
+			if barr, ok := arg.([]byte); ok {
+				children = append(children, html.EscapeString(string(barr)))
+			} else if h, ok := arg.(Hypertext); ok {
+				children = append(children, h)
+			} else if arr, ok := arg.([]Hypertext); ok {
+				for _, a := range arr {
+					children = append(children, a)
+				}
+			} else if s, ok := arg.(string); ok {
+				children = append(children, html.EscapeString(s))
+			}
+		}
+
+		var buf bytes.Buffer
+
+		for _, child := range children {
+			buf.WriteString(render(child))
+		}
+
+		return Hypertext{markup: buf.String()}
+	}
+)
+
+func Raw(markup string) Hypertext {
+	return Hypertext{markup: markup}
+}
+
+func RawBytes(markup []byte) Hypertext {
+	return Hypertext{markup: string(markup)}
+}
+
+func When(expr bool, content ...Hypertext) []Hypertext {
+	if !expr {
+		return nil
+	}
+	return content
+}
+
+func ForEach[T any](list []T, fn func(T) Hypertext) Hypertext {
+	str := make([]string, 0)
+	for _, item := range list {
+		mu := fn(item)
+		str = append(str, mu.markup)
+	}
+	return Hypertext{markup: strings.Join(str, "")}
+}
+
+func ForEachWithIndex[T any](list []T, fn func(T, int) Hypertext) Hypertext {
+	str := make([]string, 0)
+	for i, item := range list {
+		mu := fn(item, i)
+		str = append(str, mu.markup)
+	}
+	return Hypertext{markup: strings.Join(str, "")}
+}
+
+func normalTag(name string, beforeStrings ...string) tag {
+	return func(args ...any) Hypertext {
+		attrs := make(attributes)
+
+		modifiers := make([]AttributeModifier, 0)
+		children := make([]any, 0)
+
+		for _, arg := range args {
+			if m, ok := arg.(AttributeModifier); ok {
+				modifiers = append(modifiers, m)
+			} else if arr, ok := arg.([]AttributeModifier); ok {
+				for _, a := range arr {
+					modifiers = append(modifiers, a)
+				}
+			} else if barr, ok := arg.([]byte); ok {
+				children = append(children, html.EscapeString(string(barr)))
+			} else if arr, ok := arg.([]any); ok {
+				for _, a := range arr {
+					if m, ok := a.(AttributeModifier); ok {
+						modifiers = append(modifiers, m)
+					}
+				}
+			} else if h, ok := arg.(Hypertext); ok {
+				children = append(children, h)
+			} else if arr, ok := arg.([]Hypertext); ok {
+				for _, a := range arr {
+					children = append(children, a)
+				}
+			} else if s, ok := arg.(string); ok {
+				children = append(children, html.EscapeString(s))
+			} else if i, ok := arg.(int); ok {
+				children = append(children, i)
+			}
+		}
+
+		for _, modifier := range modifiers {
+			modifier.modify(attrs)
+		}
+
+		var buf bytes.Buffer
+
+		for _, beforeString := range beforeStrings {
+			buf.WriteString(beforeString)
+		}
+
+		buf.WriteString("<")
+		buf.WriteString(name)
+
+		for k, v := range attrs {
+			buf.WriteString(" ")
+			buf.WriteString(k)
+			buf.WriteString(`="`)
+			buf.WriteString(html.EscapeString(v))
+			buf.WriteString(`"`)
+		}
+
+		buf.WriteString(">")
+
+		for _, child := range children {
+			buf.WriteString(render(child))
+		}
+
+		buf.WriteString("</")
+		buf.WriteString(name)
+		buf.WriteString(">")
+
+		return Hypertext{markup: buf.String()}
+	}
+}
+
+func voidTag(name string) tag {
+	return func(args ...any) Hypertext {
+		attrs := make(attributes)
+
+		modifiers := make([]AttributeModifier, 0)
+
+		for _, arg := range args {
+			if m, ok := arg.(AttributeModifier); ok {
+				modifiers = append(modifiers, m)
+			} else if arr, ok := arg.([]AttributeModifier); ok {
+				for _, a := range arr {
+					modifiers = append(modifiers, a)
+				}
+			} else if arr, ok := arg.([]any); ok {
+				for _, a := range arr {
+					if m, ok := a.(AttributeModifier); ok {
+						modifiers = append(modifiers, m)
+					}
+				}
+			}
+		}
+
+		for _, modifier := range modifiers {
+			modifier.modify(attrs)
+		}
+
+		var buf bytes.Buffer
+		buf.WriteString("<")
+		buf.WriteString(name)
+
+		for k, v := range attrs {
+			buf.WriteString(" ")
+			buf.WriteString(k)
+			buf.WriteString(`="`)
+			buf.WriteString(html.EscapeString(v))
+			buf.WriteString(`"`)
+		}
+
+		buf.WriteString("/>")
+
+		return Hypertext{markup: buf.String()}
+	}
+}
+
+func (h Hypertext) String() string {
+	if !h.omit {
+		return h.markup
+	}
+	return ""
+}
+
+func Render(hypertexts ...Hypertext) string {
+	var buf bytes.Buffer
+	for _, hypertext := range hypertexts {
+		if !hypertext.omit {
+			buf.WriteString(hypertext.markup)
+		}
+	}
+	return buf.String()
+}
+
+func render(v any) string {
+	switch v := v.(type) {
+	case string:
+		return v
+	case int:
+		return strconv.Itoa(v)
+	case Hypertext:
+		if v.omit {
+			return ""
+		}
+		return v.markup
+	case tag:
+		return v().markup
+	default:
+		return fmt.Sprint(v)
+	}
+}
