@@ -234,6 +234,8 @@ var (
 	Img      = voidTag("img")
 	Input    = voidTag("input")
 	TextArea = normalTag("textarea")
+	Select   = normalTag("select")
+	Option   = normalTag("option")
 
 	Table = normalTag("table")
 	TBody = normalTag("tbody")
@@ -290,9 +292,23 @@ func RawBytes(markup []byte) Hypertext {
 	return Hypertext{markup: string(markup)}
 }
 
+func If(expr bool, t Hypertext, f Hypertext) Hypertext {
+	if expr {
+		return t
+	}
+	return f
+}
+
 func When(expr bool, content ...Hypertext) []Hypertext {
 	if !expr {
 		return nil
+	}
+	return content
+}
+
+func WhenOne(expr bool, content Hypertext) Hypertext {
+	if !expr {
+		return Nothing
 	}
 	return content
 }
