@@ -124,6 +124,24 @@ func Slot(m SlotMap, s string, d Hypertext) Hypertext {
 //	return ok
 //}
 
+func CoelsceText(vs ...string) Hypertext {
+	for _, s := range vs {
+		if s != "" {
+			return Text(s)
+		}
+	}
+	return Nothing
+}
+
+func CoelsceString(vs ...string) string {
+	for _, s := range vs {
+		if s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
 //goland:noinspection ALL
 var (
 	Lang           = attributeModifier("lang")
@@ -140,6 +158,7 @@ var (
 	AutoFocusValue = attributeModifier("autofocus")
 	AutoComplete   = attributeModifier("autocomplete")
 	AutoCorrect    = attributeModifier("autocorrect")
+	Defer          = Attribute("defer", "defer")
 	Disabled       = Attribute("disabled", "disabled")
 	Href           = attributeModifier("href")
 	Ref            = attributeModifier("ref")
@@ -190,6 +209,7 @@ var (
 	OnChange  = attributeModifier("onchange")
 	OnInput   = attributeModifier("oninput")
 	OnKeyDown = attributeModifier("onkeydown")
+
 	Attribute = func(name, value string) AttributeModifier {
 		return AttributeModifier{
 			attributeName: name,
@@ -297,6 +317,13 @@ func If(expr bool, t Hypertext, f Hypertext) Hypertext {
 		return t
 	}
 	return f
+}
+
+func DivWhen(expr bool, args ...any) Hypertext {
+	if !expr {
+		return Nothing
+	}
+	return Div(args...)
 }
 
 func When(expr bool, content ...Hypertext) []Hypertext {
