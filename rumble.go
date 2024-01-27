@@ -17,6 +17,7 @@ type SlotMap map[string]Hypertext
 
 type attributes = map[string]string
 type tag func(args ...any) Hypertext
+type tagWhen func(expr bool, args ...any) Hypertext
 type attributeModifierFunc func(value string) AttributeModifier
 type attributeModifierWhenFunc func(expr bool, value string) AttributeModifier
 
@@ -219,6 +220,8 @@ var (
 		}
 	}
 
+	Attr = Attribute
+
 	Html   = normalTag("html", "<!doctype html>")
 	Meta   = normalTag("meta")
 	Title  = normalTag("title")
@@ -230,14 +233,16 @@ var (
 	Footer = normalTag("footer")
 	Nav    = normalTag("nav")
 
-	A      = normalTag("a")
-	Anchor = normalTag("a")
-	Div    = normalTag("div")
-	Span   = normalTag("span")
-	H1     = normalTag("h1")
-	H2     = normalTag("h2")
-	H3     = normalTag("h3")
-	P      = normalTag("p")
+	A        = normalTag("a")
+	Anchor   = normalTag("a")
+	Div      = normalTag("div")
+	DivWhen  = whenTag("div")
+	Span     = normalTag("span")
+	SpanWhen = whenTag("span")
+	H1       = normalTag("h1")
+	H2       = normalTag("h2")
+	H3       = normalTag("h3")
+	P        = normalTag("p")
 
 	Pre    = normalTag("pre")
 	Bold   = normalTag("b")
@@ -252,6 +257,7 @@ var (
 	Label  = normalTag("label")
 
 	Img      = voidTag("img")
+	ImgWhen  = whenTag("img")
 	Input    = voidTag("input")
 	TextArea = normalTag("textarea")
 	Select   = normalTag("select")
@@ -319,13 +325,6 @@ func If(expr bool, t Hypertext, f Hypertext) Hypertext {
 	return f
 }
 
-func DivWhen(expr bool, args ...any) Hypertext {
-	if !expr {
-		return Nothing
-	}
-	return Div(args...)
-}
-
 func When(expr bool, content ...Hypertext) []Hypertext {
 	if !expr {
 		return nil
@@ -356,6 +355,15 @@ func ForEachWithIndex[T any](list []T, fn func(T, int) Hypertext) Hypertext {
 		str = append(str, mu.markup)
 	}
 	return Hypertext{markup: strings.Join(str, "")}
+}
+
+func whenTag(name string) tagWhen {
+	return func(expr bool, args ...any) Hypertext {
+		if !expr {
+			return Nothing
+		}
+		return normalTag(name)(args...)
+	}
 }
 
 func normalTag(name string, beforeStrings ...string) tag {
