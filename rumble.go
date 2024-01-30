@@ -273,8 +273,11 @@ var (
 	Th = normalTag("th")
 
 	Ol = normalTag("ol")
+	OL = normalTag("ol")
 	Ul = normalTag("ul")
+	UL = normalTag("ul")
 	Li = normalTag("li")
+	LI = normalTag("li")
 
 	Nbsp = Raw("&nbsp;")
 
