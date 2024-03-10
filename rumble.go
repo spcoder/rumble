@@ -2,6 +2,7 @@ package rumble
 
 import (
 	"bytes"
+	"encoding/base64"
 	"fmt"
 	"html"
 	"strconv"
@@ -173,6 +174,50 @@ var (
 	Alt            = attributeModifier("alt")
 	InlineStyle    = attributeModifier("style")
 
+	ShadowRootMode = attributeModifier("shadowrootmode")
+
+	SrcBase64 = func(mimeType string, data []byte) AttributeModifier {
+		return AttributeModifier{
+			attributeName: "src",
+			modify: func(attrs attributes) {
+				var buf strings.Builder
+				enc := base64.NewEncoder(base64.StdEncoding, &buf)
+				_, err := enc.Write(data)
+				if err != nil {
+					attrs["src"] = "invalid base64 data"
+					return
+				}
+				// you cannot defer writing close because it won't write any final padding if needed
+				err = enc.Close()
+				if err != nil {
+					attrs["src"] = "invalid base64 data"
+					return
+				}
+				attrs["src"] = fmt.Sprintf("data:%s;base64,%s", mimeType, buf.String())
+			},
+		}
+	}
+
+	SrcPng = func(data []byte) AttributeModifier {
+		return SrcBase64("image/png", data)
+	}
+
+	SrcJpeg = func(data []byte) AttributeModifier {
+		return SrcBase64("image/jpeg", data)
+	}
+
+	SrcGif = func(data []byte) AttributeModifier {
+		return SrcBase64("image/gif", data)
+	}
+
+	SrcWebp = func(data []byte) AttributeModifier {
+		return SrcBase64("image/webp", data)
+	}
+
+	SrcAvif = func(data []byte) AttributeModifier {
+		return SrcBase64("image/avif", data)
+	}
+
 	Data = func(key, value string) AttributeModifier {
 		name := fmt.Sprintf("data-%s", key)
 		return AttributeModifier{
@@ -196,15 +241,16 @@ var (
 		}
 	}
 
-	HxGet       = attributeModifier("hx-get")
-	HxPost      = attributeModifier("hx-post")
-	HxDelete    = attributeModifier("hx-delete")
-	HxTrigger   = attributeModifier("hx-trigger")
-	HxTarget    = attributeModifier("hx-target")
-	HxSwap      = attributeModifier("hx-swap")
-	HxSwapOob   = Attribute("hx-swap-oob", "true")
-	HxIndicator = attributeModifier("hx-indicator")
-	HxConfirm   = attributeModifier("hx-confirm")
+	HxGet          = attributeModifier("hx-get")
+	HxPost         = attributeModifier("hx-post")
+	HxDelete       = attributeModifier("hx-delete")
+	HxTrigger      = attributeModifier("hx-trigger")
+	HxTarget       = attributeModifier("hx-target")
+	HxSwap         = attributeModifier("hx-swap")
+	HxSwapOob      = Attribute("hx-swap-oob", "true")
+	HxSwapOobValue = attributeModifier("hx-swap-oob")
+	HxIndicator    = attributeModifier("hx-indicator")
+	HxConfirm      = attributeModifier("hx-confirm")
 
 	OnClick   = attributeModifier("onclick")
 	OnChange  = attributeModifier("onchange")
@@ -233,6 +279,8 @@ var (
 	Footer = normalTag("footer")
 	Nav    = normalTag("nav")
 
+	Template = normalTag("template")
+
 	A        = normalTag("a")
 	Anchor   = normalTag("a")
 	Div      = normalTag("div")
@@ -256,12 +304,13 @@ var (
 	Button = normalTag("button")
 	Label  = normalTag("label")
 
-	Img      = voidTag("img")
-	ImgWhen  = whenTag("img")
-	Input    = voidTag("input")
-	TextArea = normalTag("textarea")
-	Select   = normalTag("select")
-	Option   = normalTag("option")
+	Img       = voidTag("img")
+	ImgWhen   = whenTag("img")
+	Input     = voidTag("input")
+	InputWhen = whenTag("input")
+	TextArea  = normalTag("textarea")
+	Select    = normalTag("select")
+	Option    = normalTag("option")
 
 	Table = normalTag("table")
 	TBody = normalTag("tbody")
@@ -278,6 +327,10 @@ var (
 	UL = normalTag("ul")
 	Li = normalTag("li")
 	LI = normalTag("li")
+
+	Stylesheet = func(href string) Hypertext {
+		return Link(Rel("stylesheet"), Href(href))
+	}
 
 	Nbsp = Raw("&nbsp;")
 
@@ -488,6 +541,10 @@ func (h Hypertext) String() string {
 		return h.markup
 	}
 	return ""
+}
+
+func (h Hypertext) Render() string {
+	return h.String()
 }
 
 func Render(hypertexts ...Hypertext) string {
