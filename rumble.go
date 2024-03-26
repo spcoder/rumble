@@ -303,6 +303,7 @@ var (
 	Form   = normalTag("form")
 	Button = normalTag("button")
 	Label  = normalTag("label")
+	Dfn    = normalTag("dfn")
 
 	Img       = voidTag("img")
 	ImgWhen   = whenTag("img")
