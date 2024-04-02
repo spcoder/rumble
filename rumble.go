@@ -17,7 +17,7 @@ type Hypertext struct {
 type SlotMap map[string]Hypertext
 
 type attributes = map[string]string
-type tag func(args ...any) Hypertext
+type tagFunc func(args ...any) Hypertext
 type tagWhen func(expr bool, args ...any) Hypertext
 type attributeModifierFunc func(value string) AttributeModifier
 type attributeModifierWhenFunc func(expr bool, value string) AttributeModifier
@@ -423,7 +423,7 @@ func whenTag(name string) tagWhen {
 	}
 }
 
-func normalTag(name string, beforeStrings ...string) tag {
+func normalTag(name string, beforeStrings ...string) tagFunc {
 	return func(args ...any) Hypertext {
 		attrs := make(attributes)
 
@@ -493,7 +493,7 @@ func normalTag(name string, beforeStrings ...string) tag {
 	}
 }
 
-func voidTag(name string) tag {
+func voidTag(name string) tagFunc {
 	return func(args ...any) Hypertext {
 		attrs := make(attributes)
 
@@ -569,7 +569,7 @@ func render(v any) string {
 			return ""
 		}
 		return v.markup
-	case tag:
+	case tagFunc:
 		return v().markup
 	default:
 		return fmt.Sprint(v)
