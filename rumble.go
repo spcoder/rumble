@@ -176,6 +176,24 @@ var (
 
 	ShadowRootMode = attributeModifier("shadowrootmode")
 
+	AttrWhen = func(expr bool, name, value string) AttributeModifier {
+		if !expr {
+			return AttributeModifier{
+				attributeName: name,
+				additive:      false,
+				modify: func(attrs attributes) {
+					return
+				},
+			}
+		}
+		return AttributeModifier{
+			attributeName: name,
+			modify: func(attrs attributes) {
+				attrs[name] = value
+			},
+		}
+	}
+
 	SrcBase64 = func(mimeType string, data []byte) AttributeModifier {
 		return AttributeModifier{
 			attributeName: "src",
@@ -251,6 +269,7 @@ var (
 	HxSwapOobValue = attributeModifier("hx-swap-oob")
 	HxIndicator    = attributeModifier("hx-indicator")
 	HxConfirm      = attributeModifier("hx-confirm")
+	HxInclude      = attributeModifier("hx-include")
 
 	OnClick   = attributeModifier("onclick")
 	OnChange  = attributeModifier("onchange")
@@ -268,12 +287,13 @@ var (
 
 	Attr = Attribute
 
-	Html   = normalTag("html", "<!doctype html>")
-	Meta   = normalTag("meta")
-	Title  = normalTag("title")
-	Link   = voidTag("link")
-	Script = normalTag("script")
-	Style  = normalTag("style")
+	Html       = normalTag("html", "<!doctype html>")
+	Meta       = normalTag("meta")
+	Title      = normalTag("title")
+	Link       = voidTag("link")
+	Script     = normalTag("script")
+	ScriptWhen = whenTag("script")
+	Style      = normalTag("style")
 
 	Header = normalTag("header")
 	Footer = normalTag("footer")
