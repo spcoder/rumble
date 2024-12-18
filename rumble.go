@@ -2,9 +2,11 @@ package rumble
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"fmt"
 	"html"
+	"io"
 	"strconv"
 	"strings"
 )
@@ -118,13 +120,13 @@ func Slot(m SlotMap, s string, d Hypertext) Hypertext {
 	return d
 }
 
-//func HasSlot(m SlotMap, s string) bool {
-//	if s == "" {
-//		return false
-//	}
-//	_, ok := m[s]
-//	return ok
-//}
+func HasSlot(m SlotMap, s string) bool {
+	if s == "" {
+		return false
+	}
+	_, ok := m[s]
+	return ok
+}
 
 func CoelsceText(vs ...string) Hypertext {
 	for _, s := range vs {
@@ -156,6 +158,7 @@ var (
 	Name           = attributeModifier("name")
 	Value          = attributeModifier("value")
 	Type           = attributeModifier("type")
+	Required       = Attribute("required", "required")
 	AutoFocus      = Attribute("autofocus", "autofocus")
 	AutoFocusValue = attributeModifier("autofocus")
 	AutoComplete   = attributeModifier("autocomplete")
@@ -270,6 +273,7 @@ var (
 	HxIndicator    = attributeModifier("hx-indicator")
 	HxConfirm      = attributeModifier("hx-confirm")
 	HxInclude      = attributeModifier("hx-include")
+	HxBoost        = Attribute("hx-boost", "true")
 
 	OnClick   = attributeModifier("onclick")
 	OnChange  = attributeModifier("onchange")
@@ -316,14 +320,16 @@ var (
 	Bold   = normalTag("b")
 	Italic = normalTag("i")
 	Code   = normalTag("code")
+	Small  = normalTag("small")
 
 	Br = normalTag("br")
 	Hr = normalTag("hr")
 
-	Form   = normalTag("form")
-	Button = normalTag("button")
-	Label  = normalTag("label")
-	Dfn    = normalTag("dfn")
+	Form     = normalTag("form")
+	Button   = normalTag("button")
+	Fieldset = normalTag("fieldset")
+	Label    = normalTag("label")
+	Dfn      = normalTag("dfn")
 
 	Img       = voidTag("img")
 	ImgWhen   = whenTag("img")
@@ -564,18 +570,9 @@ func (h Hypertext) String() string {
 	return ""
 }
 
-func (h Hypertext) Render() string {
-	return h.String()
-}
-
-func Render(hypertexts ...Hypertext) string {
-	var buf bytes.Buffer
-	for _, hypertext := range hypertexts {
-		if !hypertext.omit {
-			buf.WriteString(hypertext.markup)
-		}
-	}
-	return buf.String()
+func (h Hypertext) Render(ctx context.Context, w io.Writer) error {
+	_, err := w.Write([]byte(h.String()))
+	return err
 }
 
 func render(v any) string {
