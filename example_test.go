@@ -1,0 +1,56 @@
+package rumble_test
+
+import (
+	"fmt"
+
+	. "github.com/spcoder/rumble"
+)
+
+type todo struct {
+	ID    int
+	Title string
+	Done  bool
+}
+
+func Example() {
+	todos := []todo{{1, "Buy <milk>", false}, {2, "Ship it", true}}
+
+	list := Ul(Id("todos"),
+		ForEach(todos, func(t todo) Hypertext {
+			return Li(Class("todo"), ClassWhen(t.Done, "done"),
+				Span(t.Title),
+				Button(
+					HxPost(fmt.Sprintf("/todos/%d/toggle", t.ID)),
+					HxTarget("closest li"),
+					If(t.Done, Text("Undo"), Text("Done")),
+				),
+			)
+		}),
+	)
+
+	fmt.Println(list)
+	// Output:
+	// <ul id="todos"><li class="todo"><span>Buy &lt;milk&gt;</span><button hx-post="/todos/1/toggle" hx-target="closest li">Done</button></li><li class="todo done"><span>Ship it</span><button hx-post="/todos/2/toggle" hx-target="closest li">Undo</button></li></ul>
+}
+
+// A component can take default attributes that callers override or add to.
+func ExampleMergeModifiers() {
+	primaryButton := func(label string, mods ...AttributeModifier) Hypertext {
+		defaults := []AttributeModifier{Type("button"), Class("btn btn-primary")}
+		return Button(MergeModifiers(defaults, mods...), label)
+	}
+
+	fmt.Println(primaryButton("Cancel"))
+	fmt.Println(primaryButton("Save", Type("submit"), Class("w-full")))
+	// Output:
+	// <button type="button" class="btn btn-primary">Cancel</button>
+	// <button type="submit" class="btn btn-primary w-full">Save</button>
+}
+
+func ExampleText() {
+	fmt.Println(P(Text("<script>alert(1)</script>")))
+	fmt.Println(P(Raw("<em>trusted markup</em>")))
+	// Output:
+	// <p>&lt;script&gt;alert(1)&lt;/script&gt;</p>
+	// <p><em>trusted markup</em></p>
+}
