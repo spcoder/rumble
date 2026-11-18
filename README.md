@@ -175,3 +175,7 @@ go test ./...
 ```bash
 go test -run '^$' -bench . -benchmem
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
