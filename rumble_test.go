@@ -225,9 +225,6 @@ func TestCoalesce(t *testing.T) {
 	if got := CoalesceText("", ""); got != Nothing {
 		t.Errorf("CoalesceText all empty = %#v", got)
 	}
-	if CoelsceString("", "a") != "a" || CoelsceText("", "a").String() != "a" {
-		t.Error("deprecated Coelsce* aliases don't match Coalesce*")
-	}
 }
 
 func TestDeepNesting(t *testing.T) {

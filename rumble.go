@@ -208,12 +208,6 @@ func CoalesceString(vs ...string) string {
 	return ""
 }
 
-// Deprecated: misspelled; use CoalesceText.
-func CoelsceText(vs ...string) Hypertext { return CoalesceText(vs...) }
-
-// Deprecated: misspelled; use CoalesceString.
-func CoelsceString(vs ...string) string { return CoalesceString(vs...) }
-
 //goland:noinspection ALL
 var (
 	Lang           = attributeModifier("lang")
