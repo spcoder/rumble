@@ -54,3 +54,22 @@ func ExampleText() {
 	// <p>&lt;script&gt;alert(1)&lt;/script&gt;</p>
 	// <p><em>trusted markup</em></p>
 }
+
+func ExampleDocument() {
+	page := Document(DocumentProps{
+		Title: "Todos",
+		Lang:  "en",
+		Head:  []any{Stylesheet("/app.css")},
+		Body:  []any{HxBoost, Main(H1("Todos"))},
+	})
+	fmt.Println(page)
+	// Output:
+	// <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Todos</title><link rel="stylesheet" href="/app.css"/></head><body hx-boost="true"><main><h1>Todos</h1></main></body></html>
+}
+
+// El builds tags that rumble doesn't define, such as custom elements.
+func ExampleEl() {
+	fmt.Println(El("sl-button", Attr("variant", "primary"), "Save"))
+	// Output:
+	// <sl-button variant="primary">Save</sl-button>
+}

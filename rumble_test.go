@@ -340,3 +340,83 @@ func TestConcurrentRendering(t *testing.T) {
 		t.Errorf("%s gave different output when called concurrently", e)
 	}
 }
+
+func TestTagNames(t *testing.T) {
+	normal := map[string]tagFunc{
+		"head": Head, "body": Body, "title": Title, "style": Style, "script": Script,
+		"noscript": NoScript, "template": Template,
+		"header": Header, "footer": Footer, "nav": Nav, "main": Main, "section": Section,
+		"article": Article, "aside": Aside, "address": Address, "hgroup": HGroup, "search": Search,
+		"h1": H1, "h2": H2, "h3": H3, "h4": H4, "h5": H5, "h6": H6,
+		"div": Div, "p": P, "pre": Pre, "blockquote": BlockQuote, "figure": Figure,
+		"figcaption": FigCaption, "menu": Menu, "dl": Dl, "dt": Dt, "dd": Dd,
+		"span": Span, "strong": Strong, "em": Em, "b": Bold, "i": Italic, "u": U, "s": S,
+		"small": Small, "mark": Mark, "code": Code, "kbd": Kbd, "samp": Samp, "var": Var,
+		"sub": Sub, "sup": Sup, "abbr": Abbr, "cite": Cite, "q": Q, "dfn": Dfn, "time": Time,
+		"del": Del, "ins": Ins, "bdi": Bdi, "bdo": Bdo, "ruby": Ruby, "rt": Rt, "rp": Rp,
+		"form": Form, "fieldset": Fieldset, "legend": Legend, "label": Label, "button": Button,
+		"textarea": TextArea, "select": Select, "option": Option, "optgroup": OptGroup,
+		"datalist": DataList, "output": Output, "progress": Progress, "meter": Meter,
+		"picture": Picture, "video": Video, "audio": Audio, "iframe": IFrame, "canvas": Canvas,
+		"table": Table, "caption": Caption, "colgroup": ColGroup, "thead": THead, "tbody": TBody,
+		"tfoot": TFoot, "tr": Tr, "th": Th, "td": Td,
+		"details": Details, "summary": Summary, "dialog": Dialog,
+	}
+	aliases := map[string][]tagFunc{
+		"a": {A, Anchor}, "ol": {Ol, OL}, "ul": {Ul, UL}, "li": {Li, LI},
+	}
+	void := map[string]tagFunc{
+		"meta": Meta, "base": Base, "link": Link, "hr": Hr, "br": Br, "wbr": Wbr,
+		"input": Input, "img": Img, "source": Source, "track": Track, "embed": Embed, "col": Col,
+	}
+
+	check := func(name string, tag tagFunc, want string) {
+		t.Helper()
+		if got := tag("x").String(); got != want {
+			t.Errorf("%s: got %s, want %s", name, got, want)
+		}
+	}
+	for name, tag := range normal {
+		check(name, tag, "<"+name+">x</"+name+">")
+	}
+	for name, tags := range aliases {
+		for _, tag := range tags {
+			check(name, tag, "<"+name+">x</"+name+">")
+		}
+	}
+	for name, tag := range void {
+		check(name, tag, "<"+name+"/>")
+	}
+	check("html", Html, "<!doctype html><html>x</html>")
+}
+
+func TestEl(t *testing.T) {
+	runHTMLTests(t, []htmlTest{
+		{"custom element", El("my-widget", Class("x"), Data("id", "1"), "hi <there>"), `<my-widget class="x" data-id="1">hi &lt;there&gt;</my-widget>`},
+		{"no arguments", El("slot"), `<slot></slot>`},
+		{"nested", El("svg", Attr("viewBox", "0 0 1 1"), El("path", Attr("d", "M0 0"))), `<svg viewBox="0 0 1 1"><path d="M0 0"></path></svg>`},
+		{"void", VoidEl("area", Href("/"), Alt("Home"), "ignored"), `<area href="/" alt="Home"/>`},
+		{"merged modifiers", El("x-btn", MergeModifiers([]AttributeModifier{Type("button")}, Type("submit"))), `<x-btn type="submit"></x-btn>`},
+	})
+}
+
+func TestDocument(t *testing.T) {
+	runHTMLTests(t, []htmlTest{
+		{"minimal", Document(DocumentProps{Title: "Home"}),
+			`<!doctype html><html><head>` +
+				`<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>` +
+				`<title>Home</title></head><body></body></html>`},
+		{"everything", Document(DocumentProps{
+			Title:       "Tom & Jerry",
+			Description: `A "classic"`,
+			Lang:        "en",
+			Head:        []any{Stylesheet("/app.css"), Script(Src("/htmx.js"), Defer)},
+			Body:        []any{HxBoost, Class("dark"), Main(H1("Hi"))},
+		}),
+			`<!doctype html><html lang="en"><head>` +
+				`<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>` +
+				`<title>Tom &amp; Jerry</title><meta name="description" content="A &#34;classic&#34;"/>` +
+				`<link rel="stylesheet" href="/app.css"/><script src="/htmx.js" defer="defer"></script>` +
+				`</head><body hx-boost="true" class="dark"><main><h1>Hi</h1></main></body></html>`},
+	})
+}

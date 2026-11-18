@@ -1,4 +1,25 @@
 // Package rumble builds HTML from plain Go function calls.
+//
+//	card := Div(Class("card"), H2("Hello"), P("Strings are escaped: <b>"))
+//	card.String() // <div class="card"><h2>Hello</h2><p>Strings are escaped: &lt;b&gt;</p></div>
+//
+// Tag functions such as Div, and El for any other tag, accept any mix of:
+//   - AttributeModifier, []AttributeModifier: applied to the element's attributes
+//   - Hypertext, []Hypertext: added as children
+//   - string, []byte: added as escaped text
+//   - an uncalled tag function such as Br: called with no arguments
+//   - []any (as returned by MergeModifiers): each item is handled as above
+//   - nil: ignored
+//   - anything else (numbers, bools, fmt.Stringer, ...): formatted with
+//     fmt.Sprint and added as escaped text, so mistakes show up in the page
+//     instead of disappearing
+//
+// Void elements such as Img, Input and Br ignore children.
+//
+// Strings, Text and attribute values are HTML-escaped. Raw, tag names,
+// attribute names and Data keys are not, so they must never come from user
+// input. URLs aren't checked either: validate any user-supplied href or src,
+// for example to reject javascript: URLs.
 package rumble
 
 import (
@@ -312,69 +333,137 @@ var (
 
 	Attr = Attribute
 
+	// Document metadata
 	Html       = normalTag("html", "<!doctype html>")
-	Meta       = voidTag("meta")
+	Head       = normalTag("head")
+	Body       = normalTag("body")
 	Title      = normalTag("title")
+	Meta       = voidTag("meta")
+	Base       = voidTag("base")
 	Link       = voidTag("link")
+	Style      = normalTag("style")
 	Script     = normalTag("script")
 	ScriptWhen = whenTag(Script)
-	Style      = normalTag("style")
+	NoScript   = normalTag("noscript")
+	Template   = normalTag("template")
 
-	Header = normalTag("header")
-	Footer = normalTag("footer")
-	Nav    = normalTag("nav")
+	// Sections
+	Header  = normalTag("header")
+	Footer  = normalTag("footer")
+	Nav     = normalTag("nav")
+	Main    = normalTag("main")
+	Section = normalTag("section")
+	Article = normalTag("article")
+	Aside   = normalTag("aside")
+	Address = normalTag("address")
+	HGroup  = normalTag("hgroup")
+	Search  = normalTag("search")
+	H1      = normalTag("h1")
+	H2      = normalTag("h2")
+	H3      = normalTag("h3")
+	H4      = normalTag("h4")
+	H5      = normalTag("h5")
+	H6      = normalTag("h6")
 
-	Template = normalTag("template")
+	// Grouping
+	Div        = normalTag("div")
+	DivWhen    = whenTag(Div)
+	P          = normalTag("p")
+	Pre        = normalTag("pre")
+	BlockQuote = normalTag("blockquote")
+	Hr         = voidTag("hr")
+	Figure     = normalTag("figure")
+	FigCaption = normalTag("figcaption")
+	Ol         = normalTag("ol")
+	OL         = normalTag("ol")
+	Ul         = normalTag("ul")
+	UL         = normalTag("ul")
+	Li         = normalTag("li")
+	LI         = normalTag("li")
+	Menu       = normalTag("menu")
+	Dl         = normalTag("dl")
+	Dt         = normalTag("dt")
+	Dd         = normalTag("dd")
 
+	// Text
 	A        = normalTag("a")
 	Anchor   = normalTag("a")
-	Div      = normalTag("div")
-	DivWhen  = whenTag(Div)
 	Span     = normalTag("span")
 	SpanWhen = whenTag(Span)
-	H1       = normalTag("h1")
-	H2       = normalTag("h2")
-	H3       = normalTag("h3")
-	P        = normalTag("p")
-
-	Pre    = normalTag("pre")
-	Bold   = normalTag("b")
-	Italic = normalTag("i")
-	Code   = normalTag("code")
-	Small  = normalTag("small")
-
-	Br = voidTag("br")
-	Hr = voidTag("hr")
-
-	Form     = normalTag("form")
-	Button   = normalTag("button")
-	Fieldset = normalTag("fieldset")
-	Label    = normalTag("label")
+	Strong   = normalTag("strong")
+	Em       = normalTag("em")
+	Bold     = normalTag("b")
+	Italic   = normalTag("i")
+	U        = normalTag("u")
+	S        = normalTag("s")
+	Small    = normalTag("small")
+	Mark     = normalTag("mark")
+	Code     = normalTag("code")
+	Kbd      = normalTag("kbd")
+	Samp     = normalTag("samp")
+	Var      = normalTag("var")
+	Sub      = normalTag("sub")
+	Sup      = normalTag("sup")
+	Abbr     = normalTag("abbr")
+	Cite     = normalTag("cite")
+	Q        = normalTag("q")
 	Dfn      = normalTag("dfn")
+	Time     = normalTag("time")
+	Del      = normalTag("del")
+	Ins      = normalTag("ins")
+	Bdi      = normalTag("bdi")
+	Bdo      = normalTag("bdo")
+	Ruby     = normalTag("ruby")
+	Rt       = normalTag("rt")
+	Rp       = normalTag("rp")
+	Br       = voidTag("br")
+	Wbr      = voidTag("wbr")
 
-	Img       = voidTag("img")
-	ImgWhen   = whenTag(Img)
+	// Forms
+	Form      = normalTag("form")
+	Fieldset  = normalTag("fieldset")
+	Legend    = normalTag("legend")
+	Label     = normalTag("label")
+	Button    = normalTag("button")
 	Input     = voidTag("input")
 	InputWhen = whenTag(Input)
 	TextArea  = normalTag("textarea")
 	Select    = normalTag("select")
 	Option    = normalTag("option")
+	OptGroup  = normalTag("optgroup")
+	DataList  = normalTag("datalist")
+	Output    = normalTag("output")
+	Progress  = normalTag("progress")
+	Meter     = normalTag("meter")
 
-	Table = normalTag("table")
-	TBody = normalTag("tbody")
-	THead = normalTag("thead")
-	TFoot = normalTag("tfoot")
+	// Embedded content
+	Img     = voidTag("img")
+	ImgWhen = whenTag(Img)
+	Picture = normalTag("picture")
+	Source  = voidTag("source")
+	Video   = normalTag("video")
+	Audio   = normalTag("audio")
+	Track   = voidTag("track")
+	IFrame  = normalTag("iframe")
+	Embed   = voidTag("embed")
+	Canvas  = normalTag("canvas")
 
-	Tr = normalTag("tr")
-	Td = normalTag("td")
-	Th = normalTag("th")
+	// Tables
+	Table    = normalTag("table")
+	Caption  = normalTag("caption")
+	ColGroup = normalTag("colgroup")
+	Col      = voidTag("col")
+	THead    = normalTag("thead")
+	TBody    = normalTag("tbody")
+	TFoot    = normalTag("tfoot")
+	Tr       = normalTag("tr")
+	Th       = normalTag("th")
+	Td       = normalTag("td")
 
-	Ol = normalTag("ol")
-	OL = normalTag("ol")
-	Ul = normalTag("ul")
-	UL = normalTag("ul")
-	Li = normalTag("li")
-	LI = normalTag("li")
+	// Interactive
+	Details = normalTag("details")
+	Summary = normalTag("summary")
+	Dialog  = normalTag("dialog")
 
 	Stylesheet = func(href string) Hypertext {
 		return Link(Rel("stylesheet"), Href(href))
@@ -398,6 +487,37 @@ var (
 		return Hypertext{kind: kindElement, el: el}
 	}
 )
+
+// DocumentProps configures Document.
+type DocumentProps struct {
+	// Title is the page title. It's always written.
+	Title string
+	// Description is written as a description meta tag if it isn't empty.
+	Description string
+	// Lang is the html element's lang attribute, e.g. "en", if it isn't empty.
+	Lang string
+	// Head holds extra head elements, such as stylesheets and scripts. They
+	// come after the charset, viewport, title and description.
+	Head []any
+	// Body holds the body's contents. Attribute modifiers in it apply to the
+	// body element, e.g. HxBoost or Class("dark").
+	Body []any
+}
+
+// Document builds a complete HTML page: the doctype, a head with the charset,
+// a mobile-friendly viewport, the title and description, then the body.
+func Document(p DocumentProps) Hypertext {
+	return Html(AttrWhen(p.Lang != "", "lang", p.Lang),
+		Head(
+			Meta(Charset("utf-8")),
+			Meta(Name("viewport"), Content("width=device-width, initial-scale=1")),
+			Title(p.Title),
+			WhenOne(p.Description != "", Meta(Name("description"), Content(p.Description))),
+			p.Head,
+		),
+		Body(p.Body),
+	)
+}
 
 // Raw is markup that's written as is, without escaping. Never pass it user input.
 func Raw(markup string) Hypertext {
@@ -462,40 +582,42 @@ func whenTag(tag tagFunc) tagWhen {
 	}
 }
 
+// El builds an element with any tag name, for tags rumble doesn't define,
+// such as custom elements. It takes the same arguments as the other tag
+// functions. The name isn't escaped, so it must never come from user input.
+func El(name string, args ...any) Hypertext {
+	return newElement("", name, false, args)
+}
+
+// VoidEl is like El for a void element, which has no children and no closing
+// tag. Children are ignored.
+func VoidEl(name string, args ...any) Hypertext {
+	return newElement("", name, true, args)
+}
+
 // normalTag returns a tag function for an element with children and a
 // closing tag. beforeStrings are written before the opening tag.
-//
-// Tag functions accept, in any order and mix:
-//   - AttributeModifier, []AttributeModifier: applied to the element's attributes
-//   - Hypertext, []Hypertext: added as children
-//   - string, []byte: added as escaped text
-//   - an uncalled tag function such as Br: called with no arguments
-//   - []any (as returned by MergeModifiers): each item is handled as above
-//   - nil: ignored
-//   - anything else (numbers, bools, fmt.Stringer, ...): formatted with
-//     fmt.Sprint and added as escaped text, so mistakes show up in the page
-//     instead of disappearing
 func normalTag(name string, beforeStrings ...string) tagFunc {
 	prefix := strings.Join(beforeStrings, "")
 	return func(args ...any) Hypertext {
-		el := &element{prefix: prefix, name: name}
-		if len(args) > 0 {
-			el.children = make([]Hypertext, 0, len(args))
-		}
-		el.collect(args)
-		return Hypertext{kind: kindElement, el: el}
+		return newElement(prefix, name, false, args)
 	}
 }
 
-// voidTag returns a tag function for a void element such as img or br, which
-// has no children or closing tag. It accepts the same arguments as a normal
-// tag function, but children are ignored.
+// voidTag returns a tag function for a void element such as img or br.
 func voidTag(name string) tagFunc {
 	return func(args ...any) Hypertext {
-		el := &element{name: name, void: true}
-		el.collect(args)
-		return Hypertext{kind: kindElement, el: el}
+		return newElement("", name, true, args)
 	}
+}
+
+func newElement(prefix, name string, void bool, args []any) Hypertext {
+	el := &element{prefix: prefix, name: name, void: void}
+	if !void && len(args) > 0 {
+		el.children = make([]Hypertext, 0, len(args))
+	}
+	el.collect(args)
+	return Hypertext{kind: kindElement, el: el}
 }
 
 func (e *element) collect(args []any) {
