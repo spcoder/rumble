@@ -57,6 +57,8 @@ El("sl-button", Attr("variant", "primary"), "Save")
 <sl-button variant="primary">Save</sl-button>
 ```
 
+`Data` and `Aria` set `data-*` and `aria-*` attributes, e.g. `Aria("label", "Close")`.
+
 ## Components with defaults callers can override
 
 A component can take default attributes and let callers replace or add to them with `MergeModifiers`:
@@ -152,7 +154,7 @@ func todosHandler(w http.ResponseWriter, r *http.Request) {
 
 Strings, `[]byte`, `Text`, numbers and attribute values are HTML-escaped. `Raw` and `RawBytes` write markup as is, for HTML you trust.
 
-Tag names (`El`), attribute names (`Attr`) and `Data` keys aren't escaped, so they must never come from user input. URLs aren't checked either, so validate any user-supplied `href` or `src`, for example to reject `javascript:` URLs.
+Tag names (`El`), attribute names (`Attr`), and `Data` and `Aria` keys aren't escaped, so they must never come from user input. URLs aren't checked either, so validate any user-supplied `href` or `src`, for example to reject `javascript:` URLs.
 
 ## Compared with gomponents and templ
 

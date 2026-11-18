@@ -17,9 +17,9 @@
 // Void elements such as Img, Input and Br ignore children.
 //
 // Strings, Text and attribute values are HTML-escaped. Raw, tag names,
-// attribute names and Data keys are not, so they must never come from user
-// input. URLs aren't checked either: validate any user-supplied href or src,
-// for example to reject javascript: URLs.
+// attribute names, and Data and Aria keys are not, so they must never come
+// from user input. URLs aren't checked either: validate any user-supplied
+// href or src, for example to reject javascript: URLs.
 package rumble
 
 import (
@@ -234,7 +234,6 @@ var (
 	Lang           = attributeModifier("lang")
 	Charset        = attributeModifier("charset")
 	Content        = attributeModifier("content")
-	InitialScale   = attributeModifier("initial-scale")
 	Class          = additiveAttributeModifier("class")
 	ClassWhen      = additiveAttributeModifierWhen("class")
 	Id             = attributeModifier("id")
@@ -259,6 +258,13 @@ var (
 	Src            = attributeModifier("src")
 	Alt            = attributeModifier("alt")
 	InlineStyle    = attributeModifier("style")
+	For            = attributeModifier("for")
+	Target         = attributeModifier("target")
+	Width          = attributeModifier("width")
+	Height         = attributeModifier("height")
+	Role           = attributeModifier("role")
+	Hidden         = Attribute("hidden", "hidden")
+	Selected       = Attribute("selected", "selected")
 
 	ShadowRootMode = attributeModifier("shadowrootmode")
 
@@ -298,6 +304,20 @@ var (
 	// come from user input.
 	Data = func(key, value string) AttributeModifier {
 		return setAttr("data-"+key, value)
+	}
+
+	// Aria sets an aria-* attribute, e.g. Aria("label", "Close"). The key
+	// isn't escaped, so it must not come from user input.
+	Aria = func(key, value string) AttributeModifier {
+		return setAttr("aria-"+key, value)
+	}
+
+	// SelectedWhen marks an option as selected when expr is true.
+	SelectedWhen = func(expr bool) AttributeModifier {
+		if !expr {
+			return noModifier
+		}
+		return setAttr("selected", "selected")
 	}
 
 	CheckedWhen = func(expr bool) AttributeModifier {
