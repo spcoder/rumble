@@ -6,7 +6,7 @@
 An HTML builder for Go, made for [htmx](https://htmx.org). Write HTML as plain Go function calls, build components whose default attributes callers can override, and stream the result to an `http.ResponseWriter`.
 
 ```go
-Ul(Id("todos"),
+Ul(ID("todos"),
 	ForEach(todos, func(t Todo) Hypertext {
 		return Li(Class("todo"), ClassWhen(t.Done, "done"),
 			Span(t.Title),
@@ -16,7 +16,7 @@ Ul(Id("todos"),
 )
 ```
 
-rumble is a single file with no dependencies. It's before version 1.0, so the API may still change.
+rumble has no dependencies. v0.9.0 is the release candidate for v1.0.0: the API is meant to be final, so please [open an issue](https://github.com/spcoder/rumble/issues) if something should change before then.
 
 ## Install
 
@@ -33,7 +33,7 @@ Every HTML element is a function. Pass it attributes, child elements and text in
 ```go
 import . "github.com/spcoder/rumble"
 
-Div(Class("card"), Id("intro"),
+Div(Class("card"), ID("intro"),
 	H2("Hello"),
 	P("Strings are escaped: <b>"),
 )
@@ -44,6 +44,18 @@ Div(Class("card"), Id("intro"),
 ```
 
 Attributes render in the order you set them. Setting the same attribute twice keeps the last value, except `Class`, which adds to the list of classes. Numbers and other values are written as text, so `Td(42)` gives `<td>42</td>`.
+
+Boolean attributes such as `Disabled`, `Required` and `Checked` are functions with no arguments. Tag functions accept them, like `Br` and `Nothing`, without the call, and the common ones have a `When` version, such as `DisabledWhen`:
+
+```go
+Button(Disabled, "Save")
+Input(Type("email"), Required, ReadOnlyWhen(true))
+```
+
+```html
+<button disabled="disabled">Save</button>
+<input type="email" required="required" readonly="readonly"/>
+```
 
 The examples dot-import rumble so the code reads like HTML. If you'd rather not, import it with a short name and write `r.Div(...)` instead.
 
@@ -86,7 +98,7 @@ Components can also take named pieces of content with `SlotMap`:
 func Card(slots SlotMap) Hypertext {
 	return Div(Class("card"),
 		Slot(slots, "header", H2("Untitled")),
-		Slot(slots, "body", Nothing),
+		Slot(slots, "body", Nothing()),
 	)
 }
 
@@ -99,7 +111,7 @@ Card(SlotMap{"body": P("Hello")})
 
 ## htmx
 
-The common htmx attributes are built in: `HxGet`, `HxPost`, `HxDelete`, `HxTarget`, `HxSwap`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxSwapOob` and `HxBoost`. Use `Attr` for the rest, e.g. `Attr("hx-push-url", "true")`.
+The common htmx attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, `HxDelete`, `HxTarget`, `HxSwap`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxSwapOob` and `HxBoost`. Use `Attr` for the rest, e.g. `Attr("hx-push-url", "true")`.
 
 ## Conditions and loops
 
@@ -112,13 +124,13 @@ Ul(
 
 Div(
 	If(loggedIn, A(Href("/logout"), "Log out"), A(Href("/login"), "Log in")),
-	WhenOne(isAdmin, A(Href("/admin"), "Admin")),
+	When(isAdmin, A(Href("/admin"), "Admin")),
 	ImgWhen(user.Avatar != "", Src(user.Avatar), Alt("")),
-	Input(Type("checkbox"), CheckedWhen(done), AttrWhen(locked, "disabled", "disabled")),
+	Input(Type("checkbox"), CheckedWhen(done), DisabledWhen(locked), AttrWhen(locked, "title", "Locked")),
 )
 ```
 
-`ForEachWithIndex` also passes each item's index, and `When` returns several elements or none. `DivWhen`, `SpanWhen`, `ImgWhen`, `InputWhen` and `ScriptWhen` render their element only when the condition is true.
+`ForEachWithIndex` also passes each item's index, first, like a range loop. `When` renders its content only when the condition is true. Like `If`, its content is built either way, so use a plain `if` when building it would be expensive or would read through a nil pointer. `DivWhen`, `SpanWhen`, `ImgWhen`, `InputWhen` and `ScriptWhen` render their element only when the condition is true.
 
 ## Full pages
 
@@ -129,11 +141,11 @@ Document(DocumentProps{
 	Title: "Todos",
 	Lang:  "en",
 	Head:  []any{Stylesheet("/app.css"), Script(Src("/htmx.min.js"), Defer)},
-	Body:  []any{HxBoost, Main(H1("Todos"), TodoList(todos))},
+	Body:  []any{HxBoost("true"), Main(H1("Todos"), TodoList(todos))},
 })
 ```
 
-Attribute modifiers in `Body`, like `HxBoost` here, are applied to the `<body>` element. You can also build the page yourself with `Html`, `Head` and `Body`.
+Attribute modifiers in `Body`, like `HxBoost` here, are applied to the `<body>` element. You can also build the page yourself with `HTML`, `Head` and `Body`.
 
 ## Rendering
 
@@ -156,6 +168,10 @@ Strings, `[]byte`, `Text`, numbers and attribute values are HTML-escaped. `Raw` 
 
 Tag names (`El`), attribute names (`Attr`), and `Data` and `Aria` keys aren't escaped, so they must never come from user input. URLs aren't checked either, so validate any user-supplied `href` or `src`, for example to reject `javascript:` URLs.
 
+Text inside `Script` and `Style` isn't HTML-escaped, because browsers don't decode entities there, so `Script("if (a < b) go()")` works as written. `</` is written as `<\/` instead, so the text can't close the element. It's still code, so never put user input in it.
+
+See [SECURITY.md](SECURITY.md) for what rumble guarantees and how to report a vulnerability.
+
 ## Compared with gomponents and templ
 
 [gomponents](https://www.gomponents.com) takes the same approach, writing HTML as Go function calls, and is more mature and more widely used. [templ](https://templ.guide) has its own template syntax that compiles to Go.
@@ -177,6 +193,12 @@ go test ./...
 ```bash
 go test -run '^$' -bench . -benchmem
 ```
+
+```bash
+go test -run '^$' -fuzz '^FuzzTextEscaping$' -fuzztime 30s
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version and [RELEASING.md](RELEASING.md) for how to release one.
 
 ## License
 

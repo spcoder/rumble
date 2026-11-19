@@ -28,15 +28,15 @@ func benchRows(n int) []benchRow {
 }
 
 func benchPage(rows []benchRow) Hypertext {
-	return Html(Lang("en"),
+	return HTML(Lang("en"),
 		Header(Nav(Class("nav"), A(Href("/"), "Home"), A(Href("/users"), "Users"))),
-		Div(Class("container"), Id("main"),
+		Div(Class("container"), ID("main"),
 			H1("Users"),
 			Table(Class("table"),
 				THead(Tr(Th("ID"), Th("Name"), Th("Email"), Th("Actions"))),
 				TBody(
 					ForEach(rows, func(r benchRow) Hypertext {
-						return Tr(Id("row-"+strconv.Itoa(r.ID)), Class("row"), ClassWhen(r.Active, "active"),
+						return Tr(ID("row-"+strconv.Itoa(r.ID)), Class("row"), ClassWhen(r.Active, "active"),
 							Td(r.ID),
 							Td(r.Name),
 							Td(A(Href("mailto:"+r.Email), r.Email)),

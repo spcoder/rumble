@@ -15,7 +15,7 @@ type todo struct {
 func Example() {
 	todos := []todo{{1, "Buy <milk>", false}, {2, "Ship it", true}}
 
-	list := Ul(Id("todos"),
+	list := Ul(ID("todos"),
 		ForEach(todos, func(t todo) Hypertext {
 			return Li(Class("todo"), ClassWhen(t.Done, "done"),
 				Span(t.Title),
@@ -60,11 +60,18 @@ func ExampleDocument() {
 		Title: "Todos",
 		Lang:  "en",
 		Head:  []any{Stylesheet("/app.css")},
-		Body:  []any{HxBoost, Main(H1("Todos"))},
+		Body:  []any{HxBoost("true"), Main(H1("Todos"))},
 	})
 	fmt.Println(page)
 	// Output:
 	// <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Todos</title><link rel="stylesheet" href="/app.css"/></head><body hx-boost="true"><main><h1>Todos</h1></main></body></html>
+}
+
+// Script and Style text isn't HTML-escaped, but it can't close its element early.
+func ExampleScript() {
+	fmt.Println(Script(`if (a < b) { console.log("</script>") }`))
+	// Output:
+	// <script>if (a < b) { console.log("<\/script>") }</script>
 }
 
 // El builds tags that rumble doesn't define, such as custom elements.
