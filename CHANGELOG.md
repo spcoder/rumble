@@ -19,7 +19,7 @@ If you used an untagged version, these changes affect you:
 - `HxSwapOob` and `HxBoost` take a value, e.g. `HxSwapOob("true")` and `HxBoost("true")`.
 - `CheckedWhen` renders `checked="checked"`, like the other boolean attributes.
 - Text inside `Script` and `Style` is no longer HTML-escaped, which broke code such as `a < b`. `</` is written as `<\/` instead, so the text can't close the element.
-- The `go` directive is `go 1.21`, so Go 1.21.0 and 1.21.1 no longer download a newer toolchain.
+- rumble needs Go 1.23 or later, for iterators. The `go` directive no longer names a patch release, so any 1.23 release works.
 
 ### Added
 
@@ -27,6 +27,7 @@ If you used an untagged version, these changes affect you:
 - `Checked`, `Hidden`, `Multiple`, `ReadOnly` and `Selected` boolean attributes.
 - `DisabledWhen`, `HiddenWhen`, `ReadOnlyWhen`, `RequiredWhen` and `SelectedWhen`.
 - `HxPut` and `HxPatch`.
+- `ForEachSeq` and `ForEachSeq2`, which work like `ForEach` for iterators.
 - Doc comments for every exported identifier, and a security policy.
 
 ### Removed
@@ -34,4 +35,4 @@ If you used an untagged version, these changes affect you:
 - The aliases `OL`, `UL`, `LI`, `Anchor` and `Attribute`. Use `Ol`, `Ul`, `Li`, `A` and `Attr`.
 - `AutoFocusValue` and `HxSwapOobValue`. Use `AutoFocus` and `HxSwapOob`.
 - `Ref` and `InitialScale`, which aren't HTML attributes. Use `Attr` if you need them.
-- `CoalesceString`. Use `cmp.Or` from the standard library (Go 1.22 or later).
+- `CoalesceString`. Use `cmp.Or` from the standard library.

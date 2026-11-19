@@ -15,7 +15,7 @@ jobs:
     strategy:
       matrix:
         # The oldest version go.mod allows, and the latest release.
-        go: ["1.21.x", "stable"]
+        go: ["1.23.x", "stable"]
     steps:
       - uses: actions/checkout@v7
 

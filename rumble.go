@@ -34,6 +34,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"iter"
 	"strconv"
 	"strings"
 	"sync"
@@ -305,6 +306,28 @@ func ForEachWithIndex[T any](list []T, fn func(int, T) Hypertext) Hypertext {
 	children := make([]Hypertext, 0, len(list))
 	for i, item := range list {
 		children = append(children, fn(i, item))
+	}
+	return group(children)
+}
+
+// ForEachSeq is like ForEach for an iterator, such as maps.Values or rows
+// streamed from a database.
+func ForEachSeq[T any](seq iter.Seq[T], fn func(T) Hypertext) Hypertext {
+	var children []Hypertext
+	for item := range seq {
+		children = append(children, fn(item))
+	}
+	return group(children)
+}
+
+// ForEachSeq2 is like ForEachSeq for an iterator of pairs, such as
+// slices.All or maps.All. Maps are iterated in a different order each time,
+// so sort them first, for example with slices.Sorted(maps.Keys(m)), when the
+// markup should be the same on every render.
+func ForEachSeq2[K, V any](seq iter.Seq2[K, V], fn func(K, V) Hypertext) Hypertext {
+	var children []Hypertext
+	for k, v := range seq {
+		children = append(children, fn(k, v))
 	}
 	return group(children)
 }

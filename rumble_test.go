@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -209,6 +211,10 @@ func TestControlFlow(t *testing.T) {
 		{"ForEach", Ul(ForEach(items, func(s string) Hypertext { return Li(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
 		{"ForEach empty", Ul(ForEach([]string{}, func(s string) Hypertext { return Li(s) })), `<ul></ul>`},
 		{"ForEachWithIndex", Ul(ForEachWithIndex(items, func(i int, s string) Hypertext { return Li(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
+		{"ForEachSeq", Ul(ForEachSeq(slices.Values(items), func(s string) Hypertext { return Li(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
+		{"ForEachSeq empty", Ul(ForEachSeq(slices.Values([]string{}), func(s string) Hypertext { return Li(s) })), `<ul></ul>`},
+		{"ForEachSeq2", Ul(ForEachSeq2(slices.All(items), func(i int, s string) Hypertext { return Li(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
+		{"ForEachSeq2 empty", Ul(ForEachSeq2(maps.All(map[string]int{}), func(k string, v int) Hypertext { return Li(k, v) })), `<ul></ul>`},
 	})
 }
 

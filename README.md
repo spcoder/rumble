@@ -24,7 +24,7 @@ rumble has no dependencies. v0.9.0 is the release candidate for v1.0.0: the API 
 go get github.com/spcoder/rumble
 ```
 
-It needs Go 1.21 or later.
+It needs Go 1.23 or later.
 
 ## Elements, attributes and text
 
@@ -130,7 +130,7 @@ Div(
 )
 ```
 
-`ForEachWithIndex` also passes each item's index, first, like a range loop. `When` renders its content only when the condition is true. Like `If`, its content is built either way, so use a plain `if` when building it would be expensive or would read through a nil pointer. `DivWhen`, `SpanWhen`, `ImgWhen`, `InputWhen` and `ScriptWhen` render their element only when the condition is true.
+`ForEachWithIndex` also passes each item's index, first, like a range loop. `ForEachSeq` and `ForEachSeq2` do the same for iterators, such as rows streamed from a database or `maps.All`. Maps are iterated in a different order each time, so sort them first when the markup should be the same on every render. `When` renders its content only when the condition is true. Like `If`, its content is built either way, so use a plain `if` when building it would be expensive or would read through a nil pointer. `DivWhen`, `SpanWhen`, `ImgWhen`, `InputWhen` and `ScriptWhen` render their element only when the condition is true.
 
 ## Full pages
 
