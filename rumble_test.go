@@ -400,6 +400,7 @@ func TestTagNames(t *testing.T) {
 		"textarea": TextArea, "select": Select, "option": Option, "optgroup": OptGroup,
 		"datalist": DataList, "output": Output, "progress": Progress, "meter": Meter,
 		"picture": Picture, "video": Video, "audio": Audio, "iframe": IFrame, "canvas": Canvas,
+		"object": Object, "map": Map,
 		"table": Table, "caption": Caption, "colgroup": ColGroup, "thead": THead, "tbody": TBody,
 		"tfoot": TFoot, "tr": TR, "th": TH, "td": TD,
 		"details": Details, "summary": Summary, "dialog": Dialog,
@@ -407,6 +408,7 @@ func TestTagNames(t *testing.T) {
 	void := map[string]tagFunc{
 		"meta": Meta, "base": Base, "link": Link, "hr": HR, "br": BR, "wbr": WBR,
 		"input": Input, "img": Img, "source": Source, "track": Track, "embed": Embed, "col": Col,
+		"area": Area,
 	}
 
 	check := func(name string, tag tagFunc, want string) {
@@ -429,7 +431,7 @@ func TestAttributeNames(t *testing.T) {
 		"id": ID, "lang": Lang, "charset": Charset, "content": Content, "name": Name,
 		"value": Value, "type": Type, "autocomplete": AutoComplete, "autocorrect": AutoCorrect,
 		"href": Href, "rel": Rel, "method": Method, "action": Action, "placeholder": Placeholder,
-		"tabindex": TabIndex, "rows": Rows, "src": Src, "alt": Alt, "style": InlineStyle,
+		"tabindex": TabIndex, "rows": Rows, "src": Src, "alt": Alt, "style": StyleAttr,
 		"shadowrootmode": ShadowRootMode, "onclick": OnClick, "onchange": OnChange,
 		"oninput": OnInput, "onkeydown": OnKeyDown,
 		"cols": Cols, "colspan": ColSpan, "rowspan": RowSpan, "min": Min, "max": Max,
@@ -476,7 +478,7 @@ func TestEl(t *testing.T) {
 		{"custom element", El("my-widget", Class("x"), Data("id", "1"), "hi <there>"), `<my-widget class="x" data-id="1">hi &lt;there&gt;</my-widget>`},
 		{"no arguments", El("slot"), `<slot></slot>`},
 		{"nested", El("svg", Attr("viewBox", "0 0 1 1"), El("path", Attr("d", "M0 0"))), `<svg viewBox="0 0 1 1"><path d="M0 0"></path></svg>`},
-		{"void", VoidEl("area", Href("/"), Alt("Home"), "ignored"), `<area href="/" alt="Home"/>`},
+		{"void", VoidEl("param", Name("a"), Value("b"), "ignored"), `<param name="a" value="b"/>`},
 		{"merged modifiers", El("x-btn", MergeModifiers([]AttributeModifier{Type("button")}, Type("submit"))), `<x-btn type="submit"></x-btn>`},
 	})
 }

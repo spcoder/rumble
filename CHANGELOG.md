@@ -2,7 +2,7 @@
 
 rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaking changes need a new major version and import path.
 
-## v0.9.0 (2026-11-19)
+## v0.9.0 (2026-11-20)
 
 The first tagged release, and the release candidate for v1.0.0. The API is meant to be final, so please report anything that should change before v1.0.0.
 
@@ -13,6 +13,7 @@ If you used an untagged version, these changes affect you:
 - Tags, attributes and helpers are now functions instead of package variables, so they can't be reassigned and each one is documented.
 - Values that took no arguments are now functions: `Nothing()`, `NBSP()`, and the boolean attributes `AutoFocus()`, `Defer()`, `Disabled()` and `Required()`. Tag functions still accept them uncalled, as in `Button(Disabled, "Save")`.
 - Renamed `Id` to `ID`, `Html` to `HTML`, `Bold` to `B` and `Italic` to `I`.
+- Renamed `InlineStyle` to `StyleAttr`. An attribute whose name is taken by an element gets the `Attr` suffix, like `TitleAttr`.
 - Tags whose names are initialisms are all caps, as Go names are: `BR`, `HR`, `WBR`, `DL`, `DT`, `DD`, `TR`, `TH`, `TD`, `BDI`, `BDO`, `RT` and `RP`.
 - Other initialisms are all caps too: `Nbsp` is now `NBSP`, `HxSwapOob` is `HxSwapOOB`, and `SrcPng`, `SrcJpeg`, `SrcGif`, `SrcWebp` and `SrcAvif` are `SrcPNG`, `SrcJPEG`, `SrcGIF`, `SrcWebP` and `SrcAVIF`.
 - `MergeModifiers` returns `[]AttributeModifier` instead of `[]any`, so a component can pass merged modifiers on to another component.
@@ -28,6 +29,7 @@ If you used an untagged version, these changes affect you:
 - `For`, `Target`, `Width`, `Height` and `Role` attributes, and `Aria` for `aria-*` attributes.
 - `Checked`, `Hidden`, `Multiple`, `ReadOnly` and `Selected` boolean attributes.
 - `DisabledWhen`, `HiddenWhen`, `ReadOnlyWhen`, `RequiredWhen` and `SelectedWhen`.
+- `Area`, `Map` and `Object` elements.
 - `Cols`, `ColSpan`, `RowSpan`, `Min`, `Max`, `Step`, `Pattern`, `MinLength`, `MaxLength`, `Accept`, `EncType`, `Loading` and `Download` attributes, and `TitleAttr` for the title attribute.
 - `Async`, `NoValidate` and `Open` boolean attributes.
 - `HxPut`, `HxPatch`, `HxSelect`, `HxPushURL`, `HxReplaceURL`, `HxVals`, `HxHeaders`, `HxSync`, `HxExt` and `HxDisabledElt`, and `HxOn` for `hx-on:*` attributes.

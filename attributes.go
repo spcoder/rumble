@@ -148,8 +148,8 @@ func Download(value string) AttributeModifier { return setAttr("download", value
 // Title for a title element.
 func TitleAttr(value string) AttributeModifier { return setAttr("title", value) }
 
-// InlineStyle sets the style attribute. Use Style for a style element.
-func InlineStyle(value string) AttributeModifier { return setAttr("style", value) }
+// StyleAttr sets the style attribute. Use Style for a style element.
+func StyleAttr(value string) AttributeModifier { return setAttr("style", value) }
 
 // ShadowRootMode sets the shadowrootmode attribute.
 func ShadowRootMode(value string) AttributeModifier { return setAttr("shadowrootmode", value) }

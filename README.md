@@ -28,7 +28,7 @@ It needs Go 1.23 or later.
 
 ## Elements, attributes and text
 
-Every HTML element is a function. Pass it attributes, child elements and text in any order:
+Every HTML element is a function, with two exceptions covered below. Pass it attributes, child elements and text in any order:
 
 ```go
 import . "github.com/spcoder/rumble"
@@ -59,7 +59,7 @@ Input(Type("email"), Required, ReadOnlyWhen(true))
 
 The examples dot-import rumble so the code reads like HTML. If you'd rather not, import it with a short name and write `r.Div(...)` instead.
 
-For anything rumble doesn't define, such as custom elements, use `El`, and `VoidEl` for elements without a closing tag. Use `Attr` for any attribute:
+For anything rumble doesn't define, such as custom elements, use `El`, and `VoidEl` for elements without a closing tag. `<slot>` and `<data>` need `El` too, because `Slot` and `Data` are taken by other helpers. Use `Attr` for any attribute:
 
 ```go
 El("sl-button", Attr("variant", "primary"), "Save")

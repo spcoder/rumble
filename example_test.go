@@ -1,7 +1,10 @@
 package rumble_test
 
 import (
+	"bytes"
+	"context"
 	"fmt"
+	"log"
 
 	. "github.com/spcoder/rumble"
 )
@@ -31,6 +34,26 @@ func Example() {
 	fmt.Println(list)
 	// Output:
 	// <ul id="todos"><li class="todo"><span>Buy &lt;milk&gt;</span><button hx-post="/todos/1/toggle" hx-target="closest li">Done</button></li><li class="todo done"><span>Ship it</span><button hx-post="/todos/2/toggle" hx-target="closest li">Undo</button></li></ul>
+}
+
+func ExampleForEach() {
+	fruits := []string{"Apple", "Banana"}
+
+	fmt.Println(UL(ForEach(fruits, func(f string) Hypertext { return LI(f) })))
+	// Output:
+	// <ul><li>Apple</li><li>Banana</li></ul>
+}
+
+// Render writes to any io.Writer, such as an http.ResponseWriter.
+func ExampleHypertext_Render() {
+	var buf bytes.Buffer
+	if err := P("Hello").Render(context.Background(), &buf); err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(buf.String())
+	// Output:
+	// <p>Hello</p>
 }
 
 // A component can take default attributes that callers override or add to.

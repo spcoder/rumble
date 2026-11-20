@@ -284,8 +284,17 @@ func IFrame(args ...any) Hypertext { return normalElement("iframe", args) }
 // Embed builds an embed element. It's a void element, so children are ignored.
 func Embed(args ...any) Hypertext { return voidElement("embed", args) }
 
+// Object builds an object element.
+func Object(args ...any) Hypertext { return normalElement("object", args) }
+
 // Canvas builds a canvas element.
 func Canvas(args ...any) Hypertext { return normalElement("canvas", args) }
+
+// Map builds a map element, for an image map.
+func Map(args ...any) Hypertext { return normalElement("map", args) }
+
+// Area builds an area element. It's a void element, so children are ignored.
+func Area(args ...any) Hypertext { return voidElement("area", args) }
 
 // Table builds a table element.
 func Table(args ...any) Hypertext { return normalElement("table", args) }
