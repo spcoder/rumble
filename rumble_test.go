@@ -47,9 +47,8 @@ func TestEscaping(t *testing.T) {
 		{"Text at top level", Text("a < b"), `a &lt; b`},
 		{"Raw", Div(Raw("<b>hi</b>")), `<div><b>hi</b></div>`},
 		{"RawBytes", Div(RawBytes([]byte("<b>hi</b>"))), `<div><b>hi</b></div>`},
-		{"Nbsp", Span(Nbsp()), `<span>&nbsp;</span>`},
+		{"NBSP", Span(NBSP()), `<span>&nbsp;</span>`},
 		{"attribute value", Div(ID(`"><script>`)), `<div id="&#34;&gt;&lt;script&gt;"></div>`},
-		{"CoalesceText", CoalesceText("", "<x>"), `&lt;x&gt;`},
 		{"Stringer", Div(stringer("<x>")), `<div>&lt;x&gt;</div>`},
 		{"no special characters", P("plain text"), `<p>plain text</p>`},
 	})
@@ -95,7 +94,9 @@ func TestAttributes(t *testing.T) {
 		{"SelectedWhen true", Option(Value("a"), SelectedWhen(true)), `<option value="a" selected="selected"></option>`},
 		{"SelectedWhen false", Option(Value("a"), SelectedWhen(false)), `<option value="a"></option>`},
 		{"Attr", Div(Attr("aria-label", "Close")), `<div aria-label="Close"></div>`},
-		{"htmx", Button(HxPost("/save"), HxTarget("#out"), HxSwap("outerHTML"), HxSwapOob("true")), `<button hx-post="/save" hx-target="#out" hx-swap="outerHTML" hx-swap-oob="true"></button>`},
+		{"htmx", Button(HxPost("/save"), HxTarget("#out"), HxSwap("outerHTML"), HxSwapOOB("true")), `<button hx-post="/save" hx-target="#out" hx-swap="outerHTML" hx-swap-oob="true"></button>`},
+		{"htmx event", Form(HxOn("submit", "this.reset()"), HxOn(":after-request", "done()")), `<form hx-on:submit="this.reset()" hx-on::after-request="done()"></form>`},
+		{"htmx JSON", Div(HxVals(`{"id": 1}`)), `<div hx-vals="{&#34;id&#34;: 1}"></div>`},
 		{"slice of modifiers", Div([]AttributeModifier{ID("a"), Class("b")}), `<div id="a" class="b"></div>`},
 		{"zero modifier", Div(AttributeModifier{}), `<div></div>`},
 	})
@@ -103,11 +104,11 @@ func TestAttributes(t *testing.T) {
 
 func TestSrcBase64(t *testing.T) {
 	runHTMLTests(t, []htmlTest{
-		{"png", Img(SrcPng([]byte("hi"))), `<img src="data:image/png;base64,aGk="/>`},
-		{"padding", Img(SrcJpeg([]byte("a"))), `<img src="data:image/jpeg;base64,YQ=="/>`},
-		{"gif", Img(SrcGif(nil)), `<img src="data:image/gif;base64,"/>`},
-		{"webp", Img(SrcWebp([]byte("abc"))), `<img src="data:image/webp;base64,YWJj"/>`},
-		{"avif", Img(SrcAvif([]byte("abc"))), `<img src="data:image/avif;base64,YWJj"/>`},
+		{"png", Img(SrcPNG([]byte("hi"))), `<img src="data:image/png;base64,aGk="/>`},
+		{"padding", Img(SrcJPEG([]byte("a"))), `<img src="data:image/jpeg;base64,YQ=="/>`},
+		{"gif", Img(SrcGIF(nil)), `<img src="data:image/gif;base64,"/>`},
+		{"webp", Img(SrcWebP([]byte("abc"))), `<img src="data:image/webp;base64,YWJj"/>`},
+		{"avif", Img(SrcAVIF([]byte("abc"))), `<img src="data:image/avif;base64,YWJj"/>`},
 	})
 }
 
@@ -120,20 +121,7 @@ func TestVoidElements(t *testing.T) {
 		{"Stylesheet", Stylesheet("/app.css"), `<link rel="stylesheet" href="/app.css"/>`},
 		{"img ignores children", Img(Src("a.png"), "child", Span("x")), `<img src="a.png"/>`},
 		{"input", Input(Type("text")), `<input type="text"/>`},
-		{"ImgWhen true", ImgWhen(true, Src("a.png")), `<img src="a.png"/>`},
-		{"ImgWhen false", ImgWhen(false, Src("a.png")), ``},
-		{"InputWhen true", InputWhen(true, Type("text")), `<input type="text"/>`},
 		{"uncalled void tag as child", P("a", BR, "b"), `<p>a<br/>b</p>`},
-	})
-}
-
-func TestWhenTags(t *testing.T) {
-	runHTMLTests(t, []htmlTest{
-		{"DivWhen true", DivWhen(true, Class("a"), "x"), `<div class="a">x</div>`},
-		{"DivWhen false", DivWhen(false, Class("a"), "x"), ``},
-		{"SpanWhen true", SpanWhen(true, "x"), `<span>x</span>`},
-		{"ScriptWhen true", ScriptWhen(true, Src("/a.js"), Defer), `<script src="/a.js" defer="defer"></script>`},
-		{"ScriptWhen false", ScriptWhen(false, Src("/a.js")), ``},
 	})
 }
 
@@ -174,7 +162,7 @@ func TestChildTypes(t *testing.T) {
 		{"slice of any", Div([]any{Class("c"), "a", Span("b"), 1}), `<div class="c">a<span>b</span>1</div>`},
 		{"nested slice of any", Div([]any{[]any{ID("x"), "y"}}), `<div id="x">y</div>`},
 		{"uncalled tag", Div(HR), `<div><hr/></div>`},
-		{"uncalled content", Div(Nbsp), `<div>&nbsp;</div>`},
+		{"uncalled content", Div(NBSP), `<div>&nbsp;</div>`},
 		{"uncalled modifier", Button(Disabled), `<button disabled="disabled"></button>`},
 		{"Stringer", Div(stringer("hi")), `<div>hi</div>`},
 	})
@@ -260,15 +248,6 @@ func TestSlots(t *testing.T) {
 	}
 	if !HasSlot(m, "title") || HasSlot(m, "missing") || HasSlot(m, "") {
 		t.Error("HasSlot gave the wrong answer")
-	}
-}
-
-func TestCoalesceText(t *testing.T) {
-	if got := CoalesceText("", "a", "b").String(); got != "a" {
-		t.Errorf("CoalesceText = %q", got)
-	}
-	if got := CoalesceText("", ""); got != Nothing() {
-		t.Errorf("CoalesceText all empty = %#v", got)
 	}
 }
 
@@ -453,15 +432,21 @@ func TestAttributeNames(t *testing.T) {
 		"tabindex": TabIndex, "rows": Rows, "src": Src, "alt": Alt, "style": InlineStyle,
 		"shadowrootmode": ShadowRootMode, "onclick": OnClick, "onchange": OnChange,
 		"oninput": OnInput, "onkeydown": OnKeyDown,
+		"cols": Cols, "colspan": ColSpan, "rowspan": RowSpan, "min": Min, "max": Max,
+		"step": Step, "pattern": Pattern, "minlength": MinLength, "maxlength": MaxLength,
+		"accept": Accept, "enctype": EncType, "loading": Loading, "download": Download,
+		"title": TitleAttr, "hx-select": HxSelect, "hx-push-url": HxPushURL,
 		"hx-get": HxGet, "hx-post": HxPost, "hx-put": HxPut, "hx-patch": HxPatch,
 		"hx-delete": HxDelete, "hx-trigger": HxTrigger, "hx-target": HxTarget, "hx-swap": HxSwap,
-		"hx-swap-oob": HxSwapOob, "hx-indicator": HxIndicator, "hx-confirm": HxConfirm,
-		"hx-include": HxInclude, "hx-boost": HxBoost,
+		"hx-swap-oob": HxSwapOOB, "hx-indicator": HxIndicator, "hx-confirm": HxConfirm,
+		"hx-include": HxInclude, "hx-boost": HxBoost, "hx-replace-url": HxReplaceURL,
+		"hx-vals": HxVals, "hx-headers": HxHeaders, "hx-sync": HxSync, "hx-ext": HxExt,
+		"hx-disabled-elt": HxDisabledElt,
 	}
 	boolean := map[string]func() AttributeModifier{
-		"autofocus": AutoFocus, "checked": Checked, "defer": Defer, "disabled": Disabled,
-		"hidden": Hidden, "multiple": Multiple, "readonly": ReadOnly, "required": Required,
-		"selected": Selected,
+		"async": Async, "autofocus": AutoFocus, "checked": Checked, "defer": Defer,
+		"disabled": Disabled, "hidden": Hidden, "multiple": Multiple, "novalidate": NoValidate,
+		"open": Open, "readonly": ReadOnly, "required": Required, "selected": Selected,
 	}
 	booleanWhen := map[string]func(bool) AttributeModifier{
 		"checked": CheckedWhen, "disabled": DisabledWhen, "hidden": HiddenWhen,

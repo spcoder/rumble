@@ -18,9 +18,9 @@
 // Void elements such as Img, Input and BR ignore children.
 //
 // Strings, Text and attribute values are HTML-escaped. Raw, tag names,
-// attribute names, and Data and Aria keys are not, so they must never come
-// from user input. URLs aren't checked either: validate any user-supplied
-// href or src, for example to reject javascript: URLs.
+// attribute names, Data and Aria keys, and HxOn events are not, so they must
+// never come from user input. URLs aren't checked either: validate any
+// user-supplied href or src, for example to reject javascript: URLs.
 //
 // Text inside Script and Style isn't HTML-escaped, because browsers don't
 // decode entities there. Instead "</" is written as "<\/", which means the
@@ -197,17 +197,6 @@ func HasSlot(m SlotMap, name string) bool {
 	return ok
 }
 
-// CoalesceText returns the first non-empty string as escaped text, or Nothing
-// if they're all empty.
-func CoalesceText(vs ...string) Hypertext {
-	for _, s := range vs {
-		if s != "" {
-			return Text(s)
-		}
-	}
-	return Nothing()
-}
-
 // DocumentProps configures Document.
 type DocumentProps struct {
 	// Title is the page title. It's always written.
@@ -259,8 +248,8 @@ func Nothing() Hypertext {
 	return Hypertext{}
 }
 
-// Nbsp is a non-breaking space, &nbsp;.
-func Nbsp() Hypertext {
+// NBSP is a non-breaking space, &nbsp;.
+func NBSP() Hypertext {
 	return Raw("&nbsp;")
 }
 
@@ -337,13 +326,6 @@ func group(children []Hypertext) Hypertext {
 		return Nothing()
 	}
 	return Hypertext{kind: kindElement, el: &element{children: children}}
-}
-
-func when(expr bool, tag func(...any) Hypertext, args []any) Hypertext {
-	if !expr {
-		return Nothing()
-	}
-	return tag(args...)
 }
 
 // El builds an element with any tag name, for tags rumble doesn't define,

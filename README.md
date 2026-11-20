@@ -111,7 +111,17 @@ Card(SlotMap{"body": P("Hello")})
 
 ## htmx
 
-The common htmx attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, `HxDelete`, `HxTarget`, `HxSwap`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxSwapOob` and `HxBoost`. Use `Attr` for the rest, e.g. `Attr("hx-push-url", "true")`.
+The common htmx attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, `HxDelete`, `HxTarget`, `HxSwap`, `HxSwapOOB`, `HxSelect`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxVals`, `HxHeaders`, `HxPushURL`, `HxReplaceURL`, `HxSync`, `HxExt`, `HxDisabledElt` and `HxBoost`. `HxOn` runs code on an event:
+
+```go
+Form(HxPost("/todos"), HxOn(":after-request", "this.reset()"))
+```
+
+```html
+<form hx-post="/todos" hx-on::after-request="this.reset()"></form>
+```
+
+Use `Attr` for the rest, e.g. `Attr("hx-params", "none")`.
 
 ## Conditions and loops
 
@@ -125,12 +135,12 @@ UL(
 Div(
 	If(loggedIn, A(Href("/logout"), "Log out"), A(Href("/login"), "Log in")),
 	When(isAdmin, A(Href("/admin"), "Admin")),
-	ImgWhen(user.Avatar != "", Src(user.Avatar), Alt("")),
+	When(user.Avatar != "", Img(Src(user.Avatar), Alt(""))),
 	Input(Type("checkbox"), CheckedWhen(done), DisabledWhen(locked), AttrWhen(locked, "title", "Locked")),
 )
 ```
 
-`ForEachWithIndex` also passes each item's index, first, like a range loop. `ForEachSeq` and `ForEachSeq2` do the same for iterators, such as rows streamed from a database or `maps.All`. Maps are iterated in a different order each time, so sort them first when the markup should be the same on every render. `When` renders its content only when the condition is true. Like `If`, its content is built either way, so use a plain `if` when building it would be expensive or would read through a nil pointer. `DivWhen`, `SpanWhen`, `ImgWhen`, `InputWhen` and `ScriptWhen` render their element only when the condition is true.
+`ForEachWithIndex` also passes each item's index, first, like a range loop. `ForEachSeq` and `ForEachSeq2` do the same for iterators, such as rows streamed from a database or `maps.All`. Maps are iterated in a different order each time, so sort them first when the markup should be the same on every render. `When` renders its content only when the condition is true. Like `If`, its content is built either way, so use a plain `if` when building it would be expensive or would read through a nil pointer.
 
 ## Full pages
 
@@ -166,7 +176,7 @@ func todosHandler(w http.ResponseWriter, r *http.Request) {
 
 Strings, `[]byte`, `Text`, numbers and attribute values are HTML-escaped. `Raw` and `RawBytes` write markup as is, for HTML you trust.
 
-Tag names (`El`), attribute names (`Attr`), and `Data` and `Aria` keys aren't escaped, so they must never come from user input. URLs aren't checked either, so validate any user-supplied `href` or `src`, for example to reject `javascript:` URLs.
+Tag names (`El`), attribute names (`Attr`), `Data` and `Aria` keys, and `HxOn` events aren't escaped, so they must never come from user input. URLs aren't checked either, so validate any user-supplied `href` or `src`, for example to reject `javascript:` URLs.
 
 Text inside `Script` and `Style` isn't HTML-escaped, because browsers don't decode entities there, so `Script("if (a < b) go()")` works as written. `</` is written as `<\/` instead, so the text can't close the element. It's still code, so never put user input in it.
 

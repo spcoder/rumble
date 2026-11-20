@@ -21,6 +21,6 @@ These are security bugs, and worth reporting:
 These are not guarantees, and are documented as the caller's responsibility:
 
 - `Raw` and `RawBytes` write markup as is.
-- Tag names (`El`, `VoidEl`), attribute names (`Attr`), and `Data` and `Aria` keys aren't escaped.
+- Tag names (`El`, `VoidEl`), attribute names (`Attr`), `Data` and `Aria` keys, and `HxOn` events aren't escaped.
 - URLs in `Href`, `Src` and other attributes aren't checked, so `javascript:` URLs aren't rejected.
-- Text inside `Script`, `Style` and event attributes such as `OnClick` is code. rumble doesn't make user input safe to run there.
+- Text inside `Script`, `Style` and event attributes such as `OnClick` and `HxOn` is code. rumble doesn't make user input safe to run there.

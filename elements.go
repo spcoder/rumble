@@ -32,9 +32,6 @@ func Style(args ...any) Hypertext { return normalElement("style", args) }
 // documentation.
 func Script(args ...any) Hypertext { return normalElement("script", args) }
 
-// ScriptWhen builds a script element when expr is true, and Nothing otherwise.
-func ScriptWhen(expr bool, args ...any) Hypertext { return when(expr, Script, args) }
-
 // NoScript builds a noscript element.
 func NoScript(args ...any) Hypertext { return normalElement("noscript", args) }
 
@@ -92,9 +89,6 @@ func H6(args ...any) Hypertext { return normalElement("h6", args) }
 // Div builds a div element.
 func Div(args ...any) Hypertext { return normalElement("div", args) }
 
-// DivWhen builds a div element when expr is true, and Nothing otherwise.
-func DivWhen(expr bool, args ...any) Hypertext { return when(expr, Div, args) }
-
 // P builds a p element.
 func P(args ...any) Hypertext { return normalElement("p", args) }
 
@@ -139,9 +133,6 @@ func A(args ...any) Hypertext { return normalElement("a", args) }
 
 // Span builds a span element.
 func Span(args ...any) Hypertext { return normalElement("span", args) }
-
-// SpanWhen builds a span element when expr is true, and Nothing otherwise.
-func SpanWhen(expr bool, args ...any) Hypertext { return when(expr, Span, args) }
 
 // Strong builds a strong element.
 func Strong(args ...any) Hypertext { return normalElement("strong", args) }
@@ -245,9 +236,6 @@ func Button(args ...any) Hypertext { return normalElement("button", args) }
 // Input builds an input element. It's a void element, so children are ignored.
 func Input(args ...any) Hypertext { return voidElement("input", args) }
 
-// InputWhen builds an input element when expr is true, and Nothing otherwise.
-func InputWhen(expr bool, args ...any) Hypertext { return when(expr, Input, args) }
-
 // TextArea builds a textarea element.
 func TextArea(args ...any) Hypertext { return normalElement("textarea", args) }
 
@@ -274,9 +262,6 @@ func Meter(args ...any) Hypertext { return normalElement("meter", args) }
 
 // Img builds an img element. It's a void element, so children are ignored.
 func Img(args ...any) Hypertext { return voidElement("img", args) }
-
-// ImgWhen builds an img element when expr is true, and Nothing otherwise.
-func ImgWhen(expr bool, args ...any) Hypertext { return when(expr, Img, args) }
 
 // Picture builds a picture element.
 func Picture(args ...any) Hypertext { return normalElement("picture", args) }
