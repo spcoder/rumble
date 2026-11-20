@@ -15,9 +15,9 @@ type todo struct {
 func Example() {
 	todos := []todo{{1, "Buy <milk>", false}, {2, "Ship it", true}}
 
-	list := Ul(ID("todos"),
+	list := UL(ID("todos"),
 		ForEach(todos, func(t todo) Hypertext {
-			return Li(Class("todo"), ClassWhen(t.Done, "done"),
+			return LI(Class("todo"), ClassWhen(t.Done, "done"),
 				Span(t.Title),
 				Button(
 					HxPost(fmt.Sprintf("/todos/%d/toggle", t.ID)),

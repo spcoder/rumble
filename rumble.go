@@ -7,7 +7,7 @@
 //   - AttributeModifier, []AttributeModifier: applied to the element's attributes
 //   - Hypertext, []Hypertext: added as children
 //   - string, []byte: added as escaped text
-//   - an uncalled function such as Br, Nothing or Disabled: called with no
+//   - an uncalled function such as BR, Nothing or Disabled: called with no
 //     arguments, and its result handled as above
 //   - []any: each item is handled as above
 //   - nil: ignored
@@ -15,7 +15,7 @@
 //     fmt.Sprint and added as escaped text, so mistakes show up in the page
 //     instead of disappearing
 //
-// Void elements such as Img, Input and Br ignore children.
+// Void elements such as Img, Input and BR ignore children.
 //
 // Strings, Text and attribute values are HTML-escaped. Raw, tag names,
 // attribute names, and Data and Aria keys are not, so they must never come

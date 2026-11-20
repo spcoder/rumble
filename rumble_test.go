@@ -113,8 +113,8 @@ func TestSrcBase64(t *testing.T) {
 
 func TestVoidElements(t *testing.T) {
 	runHTMLTests(t, []htmlTest{
-		{"br", Br(), `<br/>`},
-		{"hr", Hr(), `<hr/>`},
+		{"br", BR(), `<br/>`},
+		{"hr", HR(), `<hr/>`},
 		{"meta", Meta(Charset("utf-8")), `<meta charset="utf-8"/>`},
 		{"link", Link(Rel("icon"), Href("/f.ico")), `<link rel="icon" href="/f.ico"/>`},
 		{"Stylesheet", Stylesheet("/app.css"), `<link rel="stylesheet" href="/app.css"/>`},
@@ -123,7 +123,7 @@ func TestVoidElements(t *testing.T) {
 		{"ImgWhen true", ImgWhen(true, Src("a.png")), `<img src="a.png"/>`},
 		{"ImgWhen false", ImgWhen(false, Src("a.png")), ``},
 		{"InputWhen true", InputWhen(true, Type("text")), `<input type="text"/>`},
-		{"uncalled void tag as child", P("a", Br, "b"), `<p>a<br/>b</p>`},
+		{"uncalled void tag as child", P("a", BR, "b"), `<p>a<br/>b</p>`},
 	})
 }
 
@@ -164,16 +164,16 @@ func TestRawTextElements(t *testing.T) {
 
 func TestChildTypes(t *testing.T) {
 	runHTMLTests(t, []htmlTest{
-		{"int", Td(42), `<td>42</td>`},
-		{"other numbers", Td(int64(7), " ", uint8(8), " ", 3.5), `<td>7 8 3.5</td>`},
-		{"bool is visible, not dropped", Td(true), `<td>true</td>`},
-		{"nil is ignored", Td(nil, "x"), `<td>x</td>`},
-		{"Nothing is ignored", Td(Nothing(), "x", Nothing), `<td>x</td>`},
-		{"zero Hypertext is ignored", Td(Hypertext{}, "x"), `<td>x</td>`},
-		{"slice of Hypertext", Ul([]Hypertext{Li("a"), Li("b")}), `<ul><li>a</li><li>b</li></ul>`},
+		{"int", TD(42), `<td>42</td>`},
+		{"other numbers", TD(int64(7), " ", uint8(8), " ", 3.5), `<td>7 8 3.5</td>`},
+		{"bool is visible, not dropped", TD(true), `<td>true</td>`},
+		{"nil is ignored", TD(nil, "x"), `<td>x</td>`},
+		{"Nothing is ignored", TD(Nothing(), "x", Nothing), `<td>x</td>`},
+		{"zero Hypertext is ignored", TD(Hypertext{}, "x"), `<td>x</td>`},
+		{"slice of Hypertext", UL([]Hypertext{LI("a"), LI("b")}), `<ul><li>a</li><li>b</li></ul>`},
 		{"slice of any", Div([]any{Class("c"), "a", Span("b"), 1}), `<div class="c">a<span>b</span>1</div>`},
 		{"nested slice of any", Div([]any{[]any{ID("x"), "y"}}), `<div id="x">y</div>`},
-		{"uncalled tag", Div(Hr), `<div><hr/></div>`},
+		{"uncalled tag", Div(HR), `<div><hr/></div>`},
 		{"uncalled content", Div(Nbsp), `<div>&nbsp;</div>`},
 		{"uncalled modifier", Button(Disabled), `<button disabled="disabled"></button>`},
 		{"Stringer", Div(stringer("hi")), `<div>hi</div>`},
@@ -208,13 +208,13 @@ func TestControlFlow(t *testing.T) {
 		{"When true", Div(When(true, Span("a"), Span("b"))), `<div><span>a</span><span>b</span></div>`},
 		{"When false", Div(When(false, Span("a"))), `<div></div>`},
 		{"When with nothing", Div(When(true)), `<div></div>`},
-		{"ForEach", Ul(ForEach(items, func(s string) Hypertext { return Li(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
-		{"ForEach empty", Ul(ForEach([]string{}, func(s string) Hypertext { return Li(s) })), `<ul></ul>`},
-		{"ForEachWithIndex", Ul(ForEachWithIndex(items, func(i int, s string) Hypertext { return Li(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
-		{"ForEachSeq", Ul(ForEachSeq(slices.Values(items), func(s string) Hypertext { return Li(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
-		{"ForEachSeq empty", Ul(ForEachSeq(slices.Values([]string{}), func(s string) Hypertext { return Li(s) })), `<ul></ul>`},
-		{"ForEachSeq2", Ul(ForEachSeq2(slices.All(items), func(i int, s string) Hypertext { return Li(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
-		{"ForEachSeq2 empty", Ul(ForEachSeq2(maps.All(map[string]int{}), func(k string, v int) Hypertext { return Li(k, v) })), `<ul></ul>`},
+		{"ForEach", UL(ForEach(items, func(s string) Hypertext { return LI(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
+		{"ForEach empty", UL(ForEach([]string{}, func(s string) Hypertext { return LI(s) })), `<ul></ul>`},
+		{"ForEachWithIndex", UL(ForEachWithIndex(items, func(i int, s string) Hypertext { return LI(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
+		{"ForEachSeq", UL(ForEachSeq(slices.Values(items), func(s string) Hypertext { return LI(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
+		{"ForEachSeq empty", UL(ForEachSeq(slices.Values([]string{}), func(s string) Hypertext { return LI(s) })), `<ul></ul>`},
+		{"ForEachSeq2", UL(ForEachSeq2(slices.All(items), func(i int, s string) Hypertext { return LI(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},
+		{"ForEachSeq2 empty", UL(ForEachSeq2(maps.All(map[string]int{}), func(k string, v int) Hypertext { return LI(k, v) })), `<ul></ul>`},
 	})
 }
 
@@ -412,21 +412,21 @@ func TestTagNames(t *testing.T) {
 		"article": Article, "aside": Aside, "address": Address, "hgroup": HGroup, "search": Search,
 		"h1": H1, "h2": H2, "h3": H3, "h4": H4, "h5": H5, "h6": H6,
 		"div": Div, "p": P, "pre": Pre, "blockquote": BlockQuote, "figure": Figure,
-		"figcaption": FigCaption, "ol": Ol, "ul": Ul, "li": Li, "menu": Menu, "dl": Dl, "dt": Dt, "dd": Dd,
+		"figcaption": FigCaption, "ol": OL, "ul": UL, "li": LI, "menu": Menu, "dl": DL, "dt": DT, "dd": DD,
 		"a": A, "span": Span, "strong": Strong, "em": Em, "b": B, "i": I, "u": U, "s": S,
 		"small": Small, "mark": Mark, "code": Code, "kbd": Kbd, "samp": Samp, "var": Var,
 		"sub": Sub, "sup": Sup, "abbr": Abbr, "cite": Cite, "q": Q, "dfn": Dfn, "time": Time,
-		"del": Del, "ins": Ins, "bdi": Bdi, "bdo": Bdo, "ruby": Ruby, "rt": Rt, "rp": Rp,
+		"del": Del, "ins": Ins, "bdi": BDI, "bdo": BDO, "ruby": Ruby, "rt": RT, "rp": RP,
 		"form": Form, "fieldset": Fieldset, "legend": Legend, "label": Label, "button": Button,
 		"textarea": TextArea, "select": Select, "option": Option, "optgroup": OptGroup,
 		"datalist": DataList, "output": Output, "progress": Progress, "meter": Meter,
 		"picture": Picture, "video": Video, "audio": Audio, "iframe": IFrame, "canvas": Canvas,
 		"table": Table, "caption": Caption, "colgroup": ColGroup, "thead": THead, "tbody": TBody,
-		"tfoot": TFoot, "tr": Tr, "th": Th, "td": Td,
+		"tfoot": TFoot, "tr": TR, "th": TH, "td": TD,
 		"details": Details, "summary": Summary, "dialog": Dialog,
 	}
 	void := map[string]tagFunc{
-		"meta": Meta, "base": Base, "link": Link, "hr": Hr, "br": Br, "wbr": Wbr,
+		"meta": Meta, "base": Base, "link": Link, "hr": HR, "br": BR, "wbr": WBR,
 		"input": Input, "img": Img, "source": Source, "track": Track, "embed": Embed, "col": Col,
 	}
 

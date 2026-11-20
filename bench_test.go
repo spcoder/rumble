@@ -33,14 +33,14 @@ func benchPage(rows []benchRow) Hypertext {
 		Div(Class("container"), ID("main"),
 			H1("Users"),
 			Table(Class("table"),
-				THead(Tr(Th("ID"), Th("Name"), Th("Email"), Th("Actions"))),
+				THead(TR(TH("ID"), TH("Name"), TH("Email"), TH("Actions"))),
 				TBody(
 					ForEach(rows, func(r benchRow) Hypertext {
-						return Tr(ID("row-"+strconv.Itoa(r.ID)), Class("row"), ClassWhen(r.Active, "active"),
-							Td(r.ID),
-							Td(r.Name),
-							Td(A(Href("mailto:"+r.Email), r.Email)),
-							Td(Button(HxPost("/users/"+strconv.Itoa(r.ID)+"/toggle"), HxTarget("closest tr"), HxSwap("outerHTML"), "Toggle")),
+						return TR(ID("row-"+strconv.Itoa(r.ID)), Class("row"), ClassWhen(r.Active, "active"),
+							TD(r.ID),
+							TD(r.Name),
+							TD(A(Href("mailto:"+r.Email), r.Email)),
+							TD(Button(HxPost("/users/"+strconv.Itoa(r.ID)+"/toggle"), HxTarget("closest tr"), HxSwap("outerHTML"), "Toggle")),
 						)
 					}),
 				),

@@ -6,9 +6,9 @@
 An HTML builder for Go, made for [htmx](https://htmx.org). Write HTML as plain Go function calls, build components whose default attributes callers can override, and stream the result to an `http.ResponseWriter`.
 
 ```go
-Ul(ID("todos"),
+UL(ID("todos"),
 	ForEach(todos, func(t Todo) Hypertext {
-		return Li(Class("todo"), ClassWhen(t.Done, "done"),
+		return LI(Class("todo"), ClassWhen(t.Done, "done"),
 			Span(t.Title),
 			Button(HxPost(fmt.Sprintf("/todos/%d/toggle", t.ID)), HxTarget("closest li"), "Toggle"),
 		)
@@ -43,9 +43,9 @@ Div(Class("card"), ID("intro"),
 <div class="card" id="intro"><h2>Hello</h2><p>Strings are escaped: &lt;b&gt;</p></div>
 ```
 
-Attributes render in the order you set them. Setting the same attribute twice keeps the last value, except `Class`, which adds to the list of classes. Numbers and other values are written as text, so `Td(42)` gives `<td>42</td>`.
+Attributes render in the order you set them. Setting the same attribute twice keeps the last value, except `Class`, which adds to the list of classes. Numbers and other values are written as text, so `TD(42)` gives `<td>42</td>`.
 
-Boolean attributes such as `Disabled`, `Required` and `Checked` are functions with no arguments. Tag functions accept them, like `Br` and `Nothing`, without the call, and the common ones have a `When` version, such as `DisabledWhen`:
+Boolean attributes such as `Disabled`, `Required` and `Checked` are functions with no arguments. Tag functions accept them, like `BR` and `Nothing`, without the call, and the common ones have a `When` version, such as `DisabledWhen`:
 
 ```go
 Button(Disabled, "Save")
@@ -116,9 +116,9 @@ The common htmx attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, 
 ## Conditions and loops
 
 ```go
-Ul(
+UL(
 	ForEach(items, func(it Item) Hypertext {
-		return Li(ClassWhen(it.Selected, "selected"), it.Name)
+		return LI(ClassWhen(it.Selected, "selected"), it.Name)
 	}),
 )
 

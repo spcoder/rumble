@@ -104,8 +104,8 @@ func Pre(args ...any) Hypertext { return normalElement("pre", args) }
 // BlockQuote builds a blockquote element.
 func BlockQuote(args ...any) Hypertext { return normalElement("blockquote", args) }
 
-// Hr builds an hr element. It's a void element, so children are ignored.
-func Hr(args ...any) Hypertext { return voidElement("hr", args) }
+// HR builds an hr element. It's a void element, so children are ignored.
+func HR(args ...any) Hypertext { return voidElement("hr", args) }
 
 // Figure builds a figure element.
 func Figure(args ...any) Hypertext { return normalElement("figure", args) }
@@ -113,26 +113,26 @@ func Figure(args ...any) Hypertext { return normalElement("figure", args) }
 // FigCaption builds a figcaption element.
 func FigCaption(args ...any) Hypertext { return normalElement("figcaption", args) }
 
-// Ol builds an ol element.
-func Ol(args ...any) Hypertext { return normalElement("ol", args) }
+// OL builds an ol element.
+func OL(args ...any) Hypertext { return normalElement("ol", args) }
 
-// Ul builds a ul element.
-func Ul(args ...any) Hypertext { return normalElement("ul", args) }
+// UL builds a ul element.
+func UL(args ...any) Hypertext { return normalElement("ul", args) }
 
-// Li builds an li element.
-func Li(args ...any) Hypertext { return normalElement("li", args) }
+// LI builds an li element.
+func LI(args ...any) Hypertext { return normalElement("li", args) }
 
 // Menu builds a menu element.
 func Menu(args ...any) Hypertext { return normalElement("menu", args) }
 
-// Dl builds a dl element.
-func Dl(args ...any) Hypertext { return normalElement("dl", args) }
+// DL builds a dl element.
+func DL(args ...any) Hypertext { return normalElement("dl", args) }
 
-// Dt builds a dt element.
-func Dt(args ...any) Hypertext { return normalElement("dt", args) }
+// DT builds a dt element.
+func DT(args ...any) Hypertext { return normalElement("dt", args) }
 
-// Dd builds a dd element.
-func Dd(args ...any) Hypertext { return normalElement("dd", args) }
+// DD builds a dd element.
+func DD(args ...any) Hypertext { return normalElement("dd", args) }
 
 // A builds an a element.
 func A(args ...any) Hypertext { return normalElement("a", args) }
@@ -206,26 +206,26 @@ func Del(args ...any) Hypertext { return normalElement("del", args) }
 // Ins builds an ins element.
 func Ins(args ...any) Hypertext { return normalElement("ins", args) }
 
-// Bdi builds a bdi element.
-func Bdi(args ...any) Hypertext { return normalElement("bdi", args) }
+// BDI builds a bdi element.
+func BDI(args ...any) Hypertext { return normalElement("bdi", args) }
 
-// Bdo builds a bdo element.
-func Bdo(args ...any) Hypertext { return normalElement("bdo", args) }
+// BDO builds a bdo element.
+func BDO(args ...any) Hypertext { return normalElement("bdo", args) }
 
 // Ruby builds a ruby element.
 func Ruby(args ...any) Hypertext { return normalElement("ruby", args) }
 
-// Rt builds an rt element.
-func Rt(args ...any) Hypertext { return normalElement("rt", args) }
+// RT builds an rt element.
+func RT(args ...any) Hypertext { return normalElement("rt", args) }
 
-// Rp builds an rp element.
-func Rp(args ...any) Hypertext { return normalElement("rp", args) }
+// RP builds an rp element.
+func RP(args ...any) Hypertext { return normalElement("rp", args) }
 
-// Br builds a br element. It's a void element, so children are ignored.
-func Br(args ...any) Hypertext { return voidElement("br", args) }
+// BR builds a br element. It's a void element, so children are ignored.
+func BR(args ...any) Hypertext { return voidElement("br", args) }
 
-// Wbr builds a wbr element. It's a void element, so children are ignored.
-func Wbr(args ...any) Hypertext { return voidElement("wbr", args) }
+// WBR builds a wbr element. It's a void element, so children are ignored.
+func WBR(args ...any) Hypertext { return voidElement("wbr", args) }
 
 // Form builds a form element.
 func Form(args ...any) Hypertext { return normalElement("form", args) }
@@ -323,14 +323,14 @@ func TBody(args ...any) Hypertext { return normalElement("tbody", args) }
 // TFoot builds a tfoot element.
 func TFoot(args ...any) Hypertext { return normalElement("tfoot", args) }
 
-// Tr builds a tr element.
-func Tr(args ...any) Hypertext { return normalElement("tr", args) }
+// TR builds a tr element.
+func TR(args ...any) Hypertext { return normalElement("tr", args) }
 
-// Th builds a th element.
-func Th(args ...any) Hypertext { return normalElement("th", args) }
+// TH builds a th element.
+func TH(args ...any) Hypertext { return normalElement("th", args) }
 
-// Td builds a td element.
-func Td(args ...any) Hypertext { return normalElement("td", args) }
+// TD builds a td element.
+func TD(args ...any) Hypertext { return normalElement("td", args) }
 
 // Details builds a details element.
 func Details(args ...any) Hypertext { return normalElement("details", args) }
