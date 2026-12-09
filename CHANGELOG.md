@@ -35,7 +35,7 @@ If you used an untagged version, these changes affect you:
 - `HxPut`, `HxPatch`, `HxSelect`, `HxPushURL`, `HxReplaceURL`, `HxVals`, `HxHeaders`, `HxSync`, `HxExt` and `HxDisabledElt`, and `HxOn` for `hx-on:*` attributes.
 - `ForEachSeq` and `ForEachSeq2`, which work like `ForEach` for iterators.
 - Doc comments for every exported identifier, and a security policy.
-- A runnable todo app built with rumble and htmx, in `examples/todo`.
+- Runnable todo apps built with rumble: one with plain HTML forms in `examples/todo`, and one with htmx in `examples/todo-htmx`.
 
 ### Removed
 

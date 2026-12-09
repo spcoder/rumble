@@ -26,15 +26,22 @@ go get github.com/spcoder/rumble
 
 It needs Go 1.23 or later.
 
-## Example app
+## Example apps
 
-[examples/todo](examples/todo) is a small todo app built with rumble and htmx. It renders a full page, then adds, completes and deletes todos by swapping in HTML fragments from the server. Run it from a clone of this repository and open http://localhost:8088:
+Two todo apps, each in one file, add, complete and delete todos the same way, so you can compare them:
+
+- [examples/todo](examples/todo/main.go) uses plain HTML forms. Each change posts a form, and the server redirects back to the page.
+- [examples/todo-htmx](examples/todo-htmx/main.go) uses htmx. Each change swaps in an HTML fragment from the server, without reloading the page.
+
+Run one from a clone of this repository and open http://localhost:8088:
 
 ```bash
 go run ./examples/todo
 ```
 
-Use `-addr` to listen somewhere else, e.g. `-addr localhost:3000`.
+```bash
+go run ./examples/todo-htmx
+```
 
 ## Elements, attributes and text
 
