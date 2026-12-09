@@ -3,14 +3,16 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/spcoder/rumble.svg)](https://pkg.go.dev/github.com/spcoder/rumble)
 [![CI](https://github.com/spcoder/rumble/actions/workflows/ci.yml/badge.svg)](https://github.com/spcoder/rumble/actions/workflows/ci.yml)
 
-An HTML builder for Go, made for [htmx](https://htmx.org). Write HTML as plain Go function calls, build components whose default attributes callers can override, and stream the result to an `http.ResponseWriter`.
+An HTML builder for Go. Write HTML as plain Go function calls, build components whose default attributes callers can override, and stream the result to an `http.ResponseWriter`.
 
 ```go
 UL(ID("todos"),
 	ForEach(todos, func(t Todo) Hypertext {
 		return LI(Class("todo"), ClassWhen(t.Done, "done"),
 			Span(t.Title),
-			Button(HxPost(fmt.Sprintf("/todos/%d/toggle", t.ID)), HxTarget("closest li"), "Toggle"),
+			Form(Method("post"), Action(fmt.Sprintf("/todos/%d/toggle", t.ID)),
+				Button("Toggle"),
+			),
 		)
 	}),
 )
@@ -99,12 +101,12 @@ func PrimaryButton(label string, mods ...AttributeModifier) Hypertext {
 }
 
 PrimaryButton("Cancel")
-PrimaryButton("Save", Type("submit"), Class("w-full"), HxPost("/save"))
+PrimaryButton("Save", Type("submit"), Class("w-full"), ID("save"))
 ```
 
 ```html
 <button type="button" class="btn btn-primary">Cancel</button>
-<button type="submit" class="btn btn-primary w-full" hx-post="/save">Save</button>
+<button type="submit" class="btn btn-primary w-full" id="save">Save</button>
 ```
 
 The caller's `Type` replaced the default, and their `Class` was added to it. Other attributes are added as usual.
@@ -125,20 +127,6 @@ Card(SlotMap{"body": P("Hello")})
 ```html
 <div class="card"><h2>Untitled</h2><p>Hello</p></div>
 ```
-
-## htmx
-
-The common htmx attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, `HxDelete`, `HxTarget`, `HxSwap`, `HxSwapOOB`, `HxSelect`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxVals`, `HxHeaders`, `HxPushURL`, `HxReplaceURL`, `HxSync`, `HxExt`, `HxDisabledElt` and `HxBoost`. `HxOn` runs code on an event:
-
-```go
-Form(HxPost("/todos"), HxOn(":after-request", "this.reset()"))
-```
-
-```html
-<form hx-post="/todos" hx-on::after-request="this.reset()"></form>
-```
-
-Use `Attr` for the rest, e.g. `Attr("hx-params", "none")`.
 
 ## Conditions and loops
 
@@ -167,12 +155,12 @@ Div(
 Document(DocumentProps{
 	Title: "Todos",
 	Lang:  "en",
-	Head:  []any{Stylesheet("/app.css"), Script(Src("/htmx.min.js"), Defer)},
-	Body:  []any{HxBoost("true"), Main(H1("Todos"), TodoList(todos))},
+	Head:  []any{Stylesheet("/app.css"), Script(Src("/app.js"), Defer)},
+	Body:  []any{Class("app"), Main(H1("Todos"), TodoList(todos))},
 })
 ```
 
-Attribute modifiers in `Body`, like `HxBoost` here, are applied to the `<body>` element. You can also build the page yourself with `HTML`, `Head` and `Body`.
+Attribute modifiers in `Body`, like `Class` here, are applied to the `<body>` element. You can also build the page yourself with `HTML`, `Head` and `Body`.
 
 ## Rendering
 
@@ -188,6 +176,20 @@ func todosHandler(w http.ResponseWriter, r *http.Request) {
 ```
 
 `Render` has the same signature as [templ](https://templ.guide)'s `Component` interface, so rumble values can be used anywhere a templ component is expected.
+
+## htmx
+
+The common [htmx](https://htmx.org) attributes are built in: `HxGet`, `HxPost`, `HxPut`, `HxPatch`, `HxDelete`, `HxTarget`, `HxSwap`, `HxSwapOOB`, `HxSelect`, `HxTrigger`, `HxIndicator`, `HxConfirm`, `HxInclude`, `HxVals`, `HxHeaders`, `HxPushURL`, `HxReplaceURL`, `HxSync`, `HxExt`, `HxDisabledElt` and `HxBoost`. `HxOn` runs code on an event:
+
+```go
+Form(HxPost("/todos"), HxOn(":after-request", "this.reset()"))
+```
+
+```html
+<form hx-post="/todos" hx-on::after-request="this.reset()"></form>
+```
+
+Use `Attr` for the rest, e.g. `Attr("hx-params", "none")`.
 
 ## Escaping
 
