@@ -2,7 +2,7 @@
 
 rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaking changes need a new major version and import path.
 
-## v0.9.0 (2026-11-20)
+## v0.9.0 (2026-12-09)
 
 The first tagged release, and the release candidate for v1.0.0. The API is meant to be final, so please report anything that should change before v1.0.0.
 
