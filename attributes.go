@@ -3,7 +3,8 @@ package rumble
 import "encoding/base64"
 
 // Attr sets any attribute. The name isn't escaped, so it must not come from
-// user input; the value is escaped.
+// user input; the value is escaped. URLs aren't checked, so Attr can write a
+// trusted URL that Href, Src or Action would replace.
 func Attr(name, value string) AttributeModifier { return setAttr(name, value) }
 
 // AttrWhen sets the attribute only when expr is true.
@@ -26,6 +27,13 @@ func Aria(key, value string) AttributeModifier { return setAttr("aria-"+key, val
 // combined. Several values are joined with spaces, which lets a long list be
 // split across lines, e.g. Class("flex gap-2", "text-sm text-muted").
 func Class(values ...string) AttributeModifier { return addAttr("class", joinNonEmpty(values)) }
+
+// ReplaceClass sets the class attribute, replacing every class set before it.
+// A component's caller can use it to replace the component's default classes,
+// e.g. when a utility class such as px-4 would conflict with the caller's.
+func ReplaceClass(values ...string) AttributeModifier {
+	return setAttr("class", joinNonEmpty(values))
+}
 
 // ClassWhen adds to the class attribute only when expr is true.
 func ClassWhen(expr bool, values ...string) AttributeModifier {
@@ -62,9 +70,10 @@ func AutoComplete(value string) AttributeModifier { return setAttr("autocomplete
 // AutoCorrect sets the autocorrect attribute.
 func AutoCorrect(value string) AttributeModifier { return setAttr("autocorrect", value) }
 
-// Href sets the href attribute. The URL isn't checked, so validate any
-// user-supplied URL, for example to reject javascript: URLs.
-func Href(value string) AttributeModifier { return setAttr("href", value) }
+// Href sets the href attribute. A URL whose scheme isn't http, https, mailto
+// or tel, such as a javascript: URL, is replaced with about:invalid#rumble.
+// Relative URLs are kept. Use Attr to write a trusted URL as is.
+func Href(value string) AttributeModifier { return setAttr("href", checkURL(value)) }
 
 // Rel sets the rel attribute.
 func Rel(value string) AttributeModifier { return setAttr("rel", value) }
@@ -72,8 +81,10 @@ func Rel(value string) AttributeModifier { return setAttr("rel", value) }
 // Method sets the method attribute.
 func Method(value string) AttributeModifier { return setAttr("method", value) }
 
-// Action sets the action attribute.
-func Action(value string) AttributeModifier { return setAttr("action", value) }
+// Action sets the action attribute. A URL whose scheme isn't http, https, mailto
+// or tel, such as a javascript: URL, is replaced with about:invalid#rumble.
+// Relative URLs are kept. Use Attr to write a trusted URL as is.
+func Action(value string) AttributeModifier { return setAttr("action", checkURL(value)) }
 
 // Placeholder sets the placeholder attribute.
 func Placeholder(value string) AttributeModifier { return setAttr("placeholder", value) }
@@ -117,9 +128,11 @@ func Accept(value string) AttributeModifier { return setAttr("accept", value) }
 // EncType sets the enctype attribute.
 func EncType(value string) AttributeModifier { return setAttr("enctype", value) }
 
-// Src sets the src attribute. The URL isn't checked, so validate any
-// user-supplied URL, for example to reject javascript: URLs.
-func Src(value string) AttributeModifier { return setAttr("src", value) }
+// Src sets the src attribute. A URL whose scheme isn't http, https, mailto
+// or tel, such as a javascript: URL, is replaced with about:invalid#rumble.
+// Relative URLs are kept. Use Attr to write a trusted URL as is.
+// SrcBase64 and SrcPNG write data URLs.
+func Src(value string) AttributeModifier { return setAttr("src", checkURL(value)) }
 
 // Alt sets the alt attribute.
 func Alt(value string) AttributeModifier { return setAttr("alt", value) }

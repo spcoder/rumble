@@ -20,8 +20,9 @@
 //
 // Strings, Text and attribute values are HTML-escaped. Raw, tag names,
 // attribute names, Data and Aria keys, and HxOn events are not, so they must
-// never come from user input. URLs aren't checked either: validate any
-// user-supplied href or src, for example to reject javascript: URLs.
+// never come from user input. Href, Src and Action replace a URL whose scheme
+// isn't http, https, mailto or tel, such as javascript:, with
+// about:invalid#rumble. Other attributes, including Attr, don't check URLs.
 //
 // Text inside Script and Style isn't HTML-escaped, because browsers don't
 // decode entities there. Instead "</" is written as "<\/", which means the
@@ -152,6 +153,41 @@ func joinNonEmpty(values []string) string {
 		b.WriteString(v)
 	}
 	return b.String()
+}
+
+// invalidURL replaces URLs that checkURL rejects. Browsers treat it as an
+// error, so it does nothing when followed or loaded.
+const invalidURL = "about:invalid#rumble"
+
+var safeURLSchemes = map[string]bool{"http": true, "https": true, "mailto": true, "tel": true}
+
+// checkURL returns value if it's relative or its scheme is safe, and
+// invalidURL otherwise.
+func checkURL(value string) string {
+	scheme, ok := urlScheme(value)
+	if !ok || safeURLSchemes[scheme] {
+		return value
+	}
+	return invalidURL
+}
+
+// urlScheme returns the lowercased scheme of value as a browser would read
+// it: leading spaces and control characters are skipped, and tabs and
+// newlines are ignored, so "\tJava\nScript:" has the scheme javascript.
+func urlScheme(value string) (string, bool) {
+	cleaned := strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\n' || r == '\r' {
+			return -1
+		}
+		return r
+	}, value)
+	cleaned = strings.TrimLeftFunc(cleaned, func(r rune) bool { return r <= ' ' })
+
+	end := strings.IndexAny(cleaned, ":/?#")
+	if end <= 0 || cleaned[end] != ':' {
+		return "", false
+	}
+	return strings.ToLower(cleaned[:end]), true
 }
 
 func (m AttributeModifier) applyTo(attrs *attrList) {

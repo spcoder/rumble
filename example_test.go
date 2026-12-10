@@ -86,6 +86,29 @@ func ExampleMergeModifiers() {
 	// <button type="submit" class="btn btn-primary w-full">Save</button>
 }
 
+// ReplaceClass lets a component's caller replace its default classes
+// instead of adding to them, which avoids conflicting utility classes.
+func ExampleReplaceClass() {
+	card := func(mods ...AttributeModifier) Hypertext {
+		return Div(MergeModifiers([]AttributeModifier{Class("card px-4")}, mods...))
+	}
+
+	fmt.Println(card(Class("px-6")))
+	fmt.Println(card(ReplaceClass("card px-6")))
+	// Output:
+	// <div class="card px-4 px-6"></div>
+	// <div class="card px-6"></div>
+}
+
+// Href, Src and Action replace URLs that could run script.
+func ExampleHref() {
+	fmt.Println(A(Href("/profile"), "Profile"))
+	fmt.Println(A(Href("javascript:alert(1)"), "Click"))
+	// Output:
+	// <a href="/profile">Profile</a>
+	// <a href="about:invalid#rumble">Click</a>
+}
+
 func ExampleText() {
 	fmt.Println(P(Text("<script>alert(1)</script>")))
 	fmt.Println(P(Raw("<em>trusted markup</em>")))

@@ -84,6 +84,8 @@ func TestAttributes(t *testing.T) {
 		{"empty Class values are skipped", Div(Class("", "a", "", "b", "")), `<div class="a b"></div>`},
 		{"Class with no values", Div(Class()), `<div></div>`},
 		{"ClassWhen with several values", Div(ClassWhen(true, "a", "", "b")), `<div class="a b"></div>`},
+		{"ReplaceClass replaces earlier classes", Div(Class("a"), ClassWhen(true, "b"), ReplaceClass("c", "d")), `<div class="c d"></div>`},
+		{"Class adds to ReplaceClass", Div(ReplaceClass("a"), Class("b")), `<div class="a b"></div>`},
 		{"AttrWhen true", Div(AttrWhen(true, "role", "alert")), `<div role="alert"></div>`},
 		{"AttrWhen false", Div(AttrWhen(false, "role", "alert")), `<div></div>`},
 		{"boolean attributes", Input(Required(), Disabled(), AutoFocus()), `<input required="required" disabled="disabled" autofocus="autofocus"/>`},
@@ -232,6 +234,41 @@ func TestMergeModifiers(t *testing.T) {
 		{"true AttrWhen replaces the default", Button(MergeModifiers(defaults, AttrWhen(true, "type", "submit"))), `<button type="submit" class="btn"></button>`},
 		{"false CheckedWhen keeps the default", Input(MergeModifiers([]AttributeModifier{CheckedWhen(true)}, CheckedWhen(false))), `<input checked="checked"/>`},
 		{"later override wins", Button(MergeModifiers(defaults, Type("submit"), Type("reset"))), `<button type="reset" class="btn"></button>`},
+		{"ReplaceClass replaces default classes", Button(MergeModifiers(defaults, ReplaceClass("btn-sm"))), `<button type="button" class="btn-sm"></button>`},
+		{"ReplaceClass replaces a default ReplaceClass", Div(MergeModifiers([]AttributeModifier{ReplaceClass("a"), ID("x")}, ReplaceClass("b"))), `<div class="b" id="x"></div>`},
+	})
+}
+
+func TestURLChecks(t *testing.T) {
+	kept := []string{
+		"", "/todos/1?done=true#top", "page.html", "./a:b", "#top", "?q=1", "//example.com/a",
+		"https://example.com", "HTTP://example.com", "mailto:a@example.com", "tel:+15555550100",
+	}
+	replaced := []string{
+		"javascript:alert(1)", "JavaScript:alert(1)", " \x01javascript:alert(1)", "java\tscript:alert(1)",
+		"java\nscript:alert(1)", "vbscript:msgbox(1)", "data:text/html,<script>alert(1)</script>", "custom:thing",
+	}
+	modifiers := map[string]func(string) AttributeModifier{"href": Href, "src": Src, "action": Action}
+
+	for name, mod := range modifiers {
+		for _, url := range kept {
+			if got, want := Div(mod(url)).String(), Div(Attr(name, url)).String(); got != want {
+				t.Errorf("%s(%q)\ngot:  %s\nwant: %s", name, url, got, want)
+			}
+		}
+		for _, url := range replaced {
+			if got, want := Div(mod(url)).String(), Div(Attr(name, "about:invalid#rumble")).String(); got != want {
+				t.Errorf("%s(%q)\ngot:  %s\nwant: %s", name, url, got, want)
+			}
+		}
+	}
+}
+
+func TestURLChecksSkipTrustedHelpers(t *testing.T) {
+	runHTMLTests(t, []htmlTest{
+		{"Attr writes any URL", A(Attr("href", "javascript:void(0)")), `<a href="javascript:void(0)"></a>`},
+		{"SrcPNG writes a data URL", Img(SrcPNG([]byte("x"))), `<img src="data:image/png;base64,eA=="/>`},
+		{"Stylesheet checks its URL", Stylesheet("javascript:x"), `<link rel="stylesheet" href="about:invalid#rumble"/>`},
 	})
 }
 

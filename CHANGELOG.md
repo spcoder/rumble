@@ -2,6 +2,18 @@
 
 rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaking changes need a new major version and import path.
 
+## v0.11.0 (2026-12-10)
+
+This is now the release candidate for v1.0.0.
+
+### Changed
+
+- `Href`, `Src` and `Action` check URLs. One whose scheme isn't `http`, `https`, `mailto` or `tel`, such as a `javascript:` URL, is written as `about:invalid#rumble`. Relative URLs are kept. Use `Attr` to write a trusted URL with another scheme.
+
+### Added
+
+- `ReplaceClass`, which replaces every class set before it. A component's caller can use it to replace the component's default classes instead of adding to them.
+
 ## v0.10.0 (2026-12-09)
 
 Changes from building a real app with v0.9.0. This is now the release candidate for v1.0.0.

@@ -19,7 +19,7 @@ UL(ID("todos"),
 )
 ```
 
-rumble has no dependencies. v0.10.0 is the release candidate for v1.0.0: the API is meant to be
+rumble has no dependencies. v0.11.0 is the release candidate for v1.0.0: the API is meant to be
 final, so please [open an issue](https://github.com/spcoder/rumble/issues) if something should
 change before then.
 
@@ -149,6 +149,18 @@ PrimaryButton("Save", Type("submit"), Class("w-full"), ID("save"))
 The caller's `Type` replaced the default, and their `Class` was added to it. Other attributes are
 added as usual.
 
+Because classes are added, a caller's `px-6` doesn't override a default `px-4`: both are written,
+and the order of rules in the stylesheet decides which wins. To replace the default classes instead,
+pass `ReplaceClass` with every class you want:
+
+```go
+PrimaryButton("Save", ReplaceClass("btn btn-primary px-6"))
+```
+
+```html
+<button type="button" class="btn btn-primary px-6">Save</button>
+```
+
 Components can also take named pieces of content with `SlotMap`:
 
 ```go
@@ -252,8 +264,13 @@ Strings, `[]byte`, `Text`, numbers and attribute values are HTML-escaped. `Raw` 
 markup as is, for HTML you trust.
 
 Tag names (`El`), attribute names (`Attr`), `Data` and `Aria` keys, and `HxOn` events aren't
-escaped, so they must never come from user input. URLs aren't checked either, so validate any
-user-supplied `href` or `src`, for example to reject `javascript:` URLs.
+escaped, so they must never come from user input.
+
+`Href`, `Src` and `Action` check URLs. One whose scheme isn't `http`, `https`, `mailto` or `tel`,
+such as a `javascript:` URL, is written as `about:invalid#rumble`, and relative URLs are kept.
+`Attr` doesn't check URLs, so use it for a URL you trust with another scheme, such as
+`Attr("href", "sms:+15555550100")`. Other attributes that take URLs, such as `HxGet`, aren't
+checked, so validate any user-supplied URL you pass them.
 
 Text inside `Script` and `Style` isn't HTML-escaped, because browsers don't decode entities there,
 so `Script("if (a < b) go()")` works as written. `</` is written as `<\/` instead, so the text can't
