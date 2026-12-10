@@ -18,7 +18,7 @@ UL(ID("todos"),
 )
 ```
 
-rumble has no dependencies. v0.9.0 is the release candidate for v1.0.0: the API is meant to be final, so please [open an issue](https://github.com/spcoder/rumble/issues) if something should change before then.
+rumble has no dependencies. v0.10.0 is the release candidate for v1.0.0: the API is meant to be final, so please [open an issue](https://github.com/spcoder/rumble/issues) if something should change before then.
 
 ## Install
 

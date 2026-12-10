@@ -9,9 +9,9 @@ A version is a git tag. Once the Go module proxy has fetched a tag, it keeps tha
 3. Tag the commit, push the tag, and ask the module proxy to fetch it:
 
    ```bash
-   git tag v0.9.0
-   git push origin v0.9.0
-   ./release.sh v0.9.0
+   git tag v0.10.0
+   git push origin v0.10.0
+   ./release.sh v0.10.0
    ```
 
 4. Create a GitHub release from the tag, with the changelog section as its notes.
@@ -19,7 +19,7 @@ A version is a git tag. Once the Go module proxy has fetched a tag, it keeps tha
 
 ## Before v1.0.0
 
-v0.9.0 is the release candidate. Leave time for feedback on it, then:
+v0.10.0 is the release candidate. Leave time for feedback on it, then:
 
 1. Make any last API changes. After v1.0.0, breaking changes need a `/v2` import path.
 2. In `README.md`, replace the release candidate note under the introduction with a stability promise, e.g. "rumble follows semantic versioning, so v1 won't have breaking changes."

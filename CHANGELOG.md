@@ -2,7 +2,9 @@
 
 rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaking changes need a new major version and import path.
 
-## Unreleased
+## v0.10.0 (2026-12-09)
+
+Changes from building a real app with v0.9.0. This is now the release candidate for v1.0.0.
 
 ### Added
 
@@ -10,7 +12,7 @@ rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaki
 
 ### Changed
 
-- `Class` and `ClassWhen` take several values and join them with spaces, so a long list of classes can be split across lines.
+- `Class` and `ClassWhen` take several values and join them with spaces, so a long list of classes can be split across lines. Existing calls work as before; only code that stores them in a variable of type `func(string) AttributeModifier` needs updating.
 
 ## v0.9.0 (2026-12-09)
 
