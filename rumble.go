@@ -13,7 +13,8 @@
 //   - nil: ignored
 //   - anything else (numbers, bools, fmt.Stringer, ...): formatted with
 //     fmt.Sprint and added as escaped text, so mistakes show up in the page
-//     instead of disappearing
+//     instead of disappearing. A pointer such as *int is written as its
+//     address, so dereference it, or use With when it may be nil
 //
 // Void elements such as Img, Input and BR ignore children.
 //
@@ -299,9 +300,10 @@ func When(expr bool, content ...Hypertext) Hypertext {
 	return group(content)
 }
 
-// With returns fn(value) when value isn't its type's zero value, such as nil
-// or "", and Nothing otherwise. fn is only called when there's a value, so it
-// can safely read through a pointer.
+// With returns fn(value) when value isn't its type's zero value, such as nil,
+// "" or 0, and Nothing otherwise. fn is only called when there's a value, so
+// it can safely read through a pointer. Zero counts as missing, so pass a
+// pointer when 0 is a real value.
 func With[T comparable](value T, fn func(T) Hypertext) Hypertext {
 	return WithElse(value, fn, Nothing())
 }
