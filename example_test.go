@@ -44,6 +44,22 @@ func ExampleForEach() {
 	// <ul><li>Apple</li><li>Banana</li></ul>
 }
 
+// With only calls the function when there's a value, so it can read
+// through a pointer that may be nil.
+func ExampleWith() {
+	type user struct{ Name string }
+	greeting := func(u *user) Hypertext { return P("Hello, ", u.Name) }
+
+	var guest *user
+	fmt.Println(Div(With(guest, greeting)))
+	fmt.Println(Div(With(&user{Name: "Ada"}, greeting)))
+	fmt.Println(Div(WithElse(guest, greeting, P("Please sign in"))))
+	// Output:
+	// <div></div>
+	// <div><p>Hello, Ada</p></div>
+	// <div><p>Please sign in</p></div>
+}
+
 // Render writes to any io.Writer, such as an http.ResponseWriter.
 func ExampleHypertext_Render() {
 	var buf bytes.Buffer

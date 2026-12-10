@@ -135,6 +135,24 @@ func addAttr(name, value string) AttributeModifier {
 	return AttributeModifier{attributeName: name, value: value, additive: true}
 }
 
+func joinNonEmpty(values []string) string {
+	if len(values) == 1 {
+		return values[0]
+	}
+
+	var b strings.Builder
+	for _, v := range values {
+		if v == "" {
+			continue
+		}
+		if b.Len() > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString(v)
+	}
+	return b.String()
+}
+
 func (m AttributeModifier) applyTo(attrs *attrList) {
 	switch {
 	case m.attributeName == "":
@@ -262,8 +280,8 @@ func Fragment(args ...any) Hypertext {
 }
 
 // If returns t when expr is true and f otherwise. Both are built before If
-// is called, so use a plain if statement when building the unused one would
-// be expensive or unsafe, such as reading through a nil pointer.
+// is called, so use WithElse or a plain if statement when building the unused
+// one would be expensive or unsafe, such as reading through a nil pointer.
 func If(expr bool, t Hypertext, f Hypertext) Hypertext {
 	if expr {
 		return t
@@ -272,12 +290,30 @@ func If(expr bool, t Hypertext, f Hypertext) Hypertext {
 }
 
 // When returns content when expr is true, and Nothing otherwise. Like If,
-// the content is built before When is called.
+// the content is built before When is called, so use With or a plain if
+// statement when building it would read through a nil pointer.
 func When(expr bool, content ...Hypertext) Hypertext {
 	if !expr {
 		return Nothing()
 	}
 	return group(content)
+}
+
+// With returns fn(value) when value isn't its type's zero value, such as nil
+// or "", and Nothing otherwise. fn is only called when there's a value, so it
+// can safely read through a pointer.
+func With[T comparable](value T, fn func(T) Hypertext) Hypertext {
+	return WithElse(value, fn, Nothing())
+}
+
+// WithElse is like With, but returns otherwise when value is its type's zero
+// value. Like If, otherwise is built before WithElse is called.
+func WithElse[T comparable](value T, fn func(T) Hypertext, otherwise Hypertext) Hypertext {
+	var zero T
+	if value == zero {
+		return otherwise
+	}
+	return fn(value)
 }
 
 // ForEach calls fn for each item in list and groups the results.

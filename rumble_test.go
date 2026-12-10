@@ -80,6 +80,10 @@ func TestAttributes(t *testing.T) {
 		{"empty class is ignored", Div(Class(""), Class("a"), Class("")), `<div class="a"></div>`},
 		{"ClassWhen true", Div(Class("a"), ClassWhen(true, "b")), `<div class="a b"></div>`},
 		{"ClassWhen false", Div(Class("a"), ClassWhen(false, "b")), `<div class="a"></div>`},
+		{"Class with several values", Div(Class("a b", "c"), Class("d")), `<div class="a b c d"></div>`},
+		{"empty Class values are skipped", Div(Class("", "a", "", "b", "")), `<div class="a b"></div>`},
+		{"Class with no values", Div(Class()), `<div></div>`},
+		{"ClassWhen with several values", Div(ClassWhen(true, "a", "", "b")), `<div class="a b"></div>`},
 		{"AttrWhen true", Div(AttrWhen(true, "role", "alert")), `<div role="alert"></div>`},
 		{"AttrWhen false", Div(AttrWhen(false, "role", "alert")), `<div></div>`},
 		{"boolean attributes", Input(Required(), Disabled(), AutoFocus()), `<input required="required" disabled="disabled" autofocus="autofocus"/>`},
@@ -190,12 +194,22 @@ func TestFragment(t *testing.T) {
 
 func TestControlFlow(t *testing.T) {
 	items := []string{"a", "<b>"}
+	name := "<a>"
+	deref := func(s *string) Hypertext { return Span(*s) }
+	count := func(n int) Hypertext { return Span(n) }
 	runHTMLTests(t, []htmlTest{
 		{"If true", If(true, Text("yes"), Text("no")), `yes`},
 		{"If false", If(false, Text("yes"), Text("no")), `no`},
 		{"When true", Div(When(true, Span("a"), Span("b"))), `<div><span>a</span><span>b</span></div>`},
 		{"When false", Div(When(false, Span("a"))), `<div></div>`},
 		{"When with nothing", Div(When(true)), `<div></div>`},
+		{"With pointer", Div(With(&name, deref)), `<div><span>&lt;a&gt;</span></div>`},
+		{"With nil pointer", Div(With((*string)(nil), deref)), `<div></div>`},
+		{"With string", Div(With("a", Text)), `<div>a</div>`},
+		{"With empty string", Div(With("", Text)), `<div></div>`},
+		{"With zero number", Div(With(0, count)), `<div></div>`},
+		{"WithElse value", Div(WithElse(&name, deref, Text("none"))), `<div><span>&lt;a&gt;</span></div>`},
+		{"WithElse nil pointer", Div(WithElse((*string)(nil), deref, Text("none"))), `<div>none</div>`},
 		{"ForEach", UL(ForEach(items, func(s string) Hypertext { return LI(s) })), `<ul><li>a</li><li>&lt;b&gt;</li></ul>`},
 		{"ForEach empty", UL(ForEach([]string{}, func(s string) Hypertext { return LI(s) })), `<ul></ul>`},
 		{"ForEachWithIndex", UL(ForEachWithIndex(items, func(i int, s string) Hypertext { return LI(i, ":", s) })), `<ul><li>0:a</li><li>1:&lt;b&gt;</li></ul>`},

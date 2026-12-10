@@ -2,6 +2,16 @@
 
 rumble follows [semantic versioning](https://semver.org). From v1.0.0 on, breaking changes need a new major version and import path.
 
+## Unreleased
+
+### Added
+
+- `With` and `WithElse`, which build content from a value only when it isn't empty, so the content can safely read through a pointer that may be nil.
+
+### Changed
+
+- `Class` and `ClassWhen` take several values and join them with spaces, so a long list of classes can be split across lines.
+
 ## v0.9.0 (2026-12-09)
 
 The first tagged release, and the release candidate for v1.0.0. The API is meant to be final, so please report anything that should change before v1.0.0.

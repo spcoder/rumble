@@ -22,15 +22,17 @@ func Data(key, value string) AttributeModifier { return setAttr("data-"+key, val
 // escaped, so it must not come from user input.
 func Aria(key, value string) AttributeModifier { return setAttr("aria-"+key, value) }
 
-// Class adds to the class attribute, so classes from several calls are combined.
-func Class(value string) AttributeModifier { return addAttr("class", value) }
+// Class adds to the class attribute, so classes from several calls are
+// combined. Several values are joined with spaces, which lets a long list be
+// split across lines, e.g. Class("flex gap-2", "text-sm text-muted").
+func Class(values ...string) AttributeModifier { return addAttr("class", joinNonEmpty(values)) }
 
 // ClassWhen adds to the class attribute only when expr is true.
-func ClassWhen(expr bool, value string) AttributeModifier {
+func ClassWhen(expr bool, values ...string) AttributeModifier {
 	if !expr {
 		return noModifier
 	}
-	return addAttr("class", value)
+	return addAttr("class", joinNonEmpty(values))
 }
 
 // ID sets the id attribute.
